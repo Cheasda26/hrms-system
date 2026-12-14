@@ -1,0 +1,6 @@
+# Clone repos here (kept out of the specs repo history)
+repos/hrms-host/
+repos/training-app/
+repos/employee-self-service-app/
+node_modules/
+.DS_Store

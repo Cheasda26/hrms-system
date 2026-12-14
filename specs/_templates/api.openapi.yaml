@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info:
+  title: ARDB HRMS ESS — <Feature Name> API
+  version: 0.1.0
+  description: >
+    Contract between employee-self-service-app and hrms-ess-backend.
+    Status: Draft. Do not change without updating design.md and re-approval.
+servers:
+  - url: https://training-dev.ardb.com.kh/api
+    description: Dev
+  - url: https://training-sta.ardb.com.kh/api
+    description: Staging
+  - url: https://staging.ardb.com.kh:8443/hrms-api-dev
+    description: Default / Production
+security:
+  - bearerAuth: []
+paths: {}
+  # /v1/<resource>:
+  #   get:
+  #     summary: <…>
+  #     x-acceptance-criteria: [AC-<CODE>-01]
+  #     responses:
+  #       '200':
+  #         description: OK
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        code: { type: string }
+        message: { type: string }
