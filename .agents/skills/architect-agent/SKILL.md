@@ -9,7 +9,7 @@ description: Phase 2 of spec-driven development. Reads an Approved requirements.
 `requirements.md` has `Status: Approved`. If not, stop and tell the user.
 
 ## Inputs
-- `requirements.md`, codebase in `repos/` (ESS app, host for menus/guards/AuthService, `webpack.config.js`), `AGENTS.md`
+- `requirements.md`, codebase in `app/` (ESS app, backends, host for menus/guards/AuthService, `webpack.config.js`), `AGENTS.md`
 
 ## Outputs
 - `design.md` from `specs/_templates/design.md`

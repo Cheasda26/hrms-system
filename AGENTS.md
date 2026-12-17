@@ -44,6 +44,6 @@ A task is done only when **all** are true:
 **If the spec is unclear, stop and ask instead of guessing.** Record the question under "Open Questions" in the relevant spec file.
 
 ## 7. ID conventions
-- Feature codes: `LR` (leave request), `LA` (leave approval), `AT` (attendance tracking).
+- Feature codes: `HS` (home screen), `EP` (employee profile), `LR` (leave request), `LA` (leave approval), `AT` (attendance tracking).
 - User story: `US-<CODE>-<nn>` · Acceptance criterion: `AC-<CODE>-<nn>` · Task: `T-<CODE>-<nn>`.
 - Acceptance criteria use EARS style: *"WHEN <trigger>, THE SYSTEM SHALL <response>."*

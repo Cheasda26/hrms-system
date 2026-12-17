@@ -1,6 +1,6 @@
 # Environments
 
-## API base URLs
+## API base URLs (remote environments)
 | Environment | API base URL |
 |-------------|--------------|
 | Dev | `https://training-dev.ardb.com.kh/api` |
@@ -16,13 +16,22 @@
 | employee-self-service-app | `https://staging.ardb.com.kh/hrms-ess-micro` |
 
 ## Local development
-| App | Command | URL |
-|-----|---------|-----|
-| hrms-host | `ng serve` | http://localhost:4200 (confirm) |
-| training-app | `ng serve` | http://localhost:4201 |
-| employee-self-service-app | `ng serve` | http://localhost:4203 |
-| hrms-ess-backend | `mvn spring-boot:run` | http://localhost:8080 (proposed) |
+| App / Service | Command | Local URL |
+|---------------|---------|-----------|
+| hrms-host | `npm start` (`ng serve`) | http://localhost:4200 |
+| training-app | `npm start` (`ng serve`) | http://localhost:4201 |
+| employee-self-service-app | `npm start` (`ng serve`) | http://localhost:4203 |
+| hrms-host-backend | `.\mvnw.cmd spring-boot:run` | http://localhost:8080/api |
+| hrms-training-backend | `.\mvnw.cmd spring-boot:run` | http://localhost:8081/api |
+| hrms-ess-backend | `.\mvnw.cmd spring-boot:run` | http://localhost:8082/api |
+
+## Backend database profiles
+- **`dev` (default)**: H2 in-memory (`MODE=PostgreSQL`), Flyway enabled, H2 console at `/api/h2-console`.
+- **`postgres`**: PostgreSQL via environment variables:
+  - `DB_URL` (defaults to `jdbc:postgresql://localhost:5432/ardb_hrms_<host|training|ess>`)
+  - `DB_USERNAME` (defaults to `postgres`)
+  - `DB_PASSWORD` (defaults to `postgres`)
 
 ## Open questions
-- [ ] Base URL for the new `hrms-ess-backend` in each environment (same gateway or separate service?).
-- [ ] How the ESS app switches from mock data to the real API (environment flag vs. interceptor).
+- [ ] Gateway routing for `hrms-host-backend`, `hrms-training-backend`, and `hrms-ess-backend` in staging/production (shared gateway path prefixes vs. separate hosts).
+- [ ] How the ESS app switches from mock data to the real API (`environment.useMockData` flag vs. DI provider swap).

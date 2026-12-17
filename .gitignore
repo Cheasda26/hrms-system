@@ -1,6 +1,10 @@
-# Clone repos here (kept out of the specs repo history)
-repos/hrms-host/
-repos/training-app/
-repos/employee-self-service-app/
+# App & backend repositories (each keeps its own git history)
+app/hrms-host/
+app/training-app/
+app/employee-self-service-app/
+app/hrms-host-backend/
+app/hrms-training-backend/
+app/hrms-ess-backend/
 node_modules/
+target/
 .DS_Store

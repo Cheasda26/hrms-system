@@ -1,0 +1,314 @@
+openapi: 3.0.3
+info:
+  title: ARDB HRMS ESS — Employee Profile (Employee Details) API
+  version: 0.1.0
+  description: >
+    Contract between employee-self-service-app and hrms-ess-backend for viewing and updating
+    General Information, Education history, Family members, and supporting documents.
+    Status: Approved. Do not change without updating design.md and re-approval.
+servers:
+  - url: http://localhost:8082/api
+    description: Local development (hrms-ess-backend)
+  - url: https://training-dev.ardb.com.kh/api
+    description: Dev
+  - url: https://training-sta.ardb.com.kh/api
+    description: Staging
+  - url: https://staging.ardb.com.kh:8443/hrms-api-dev
+    description: Default / Production
+security:
+  - bearerAuth: []
+paths:
+  /v1/employees/me/profile:
+    get:
+      operationId: getMyProfile
+      tags:
+        - EmployeeProfile
+      summary: Get the authenticated employee's personal profile, education degrees, and family members
+      x-acceptance-criteria:
+        - AC-EP-01
+        - AC-EP-02
+        - AC-EP-06
+        - AC-EP-09
+      responses:
+        '200':
+          description: Employee profile loaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeProfileResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Profile not found for employee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: saveMyProfile
+      tags:
+        - EmployeeProfile
+      summary: Save employee profile as DRAFT or SUBMITTED (including General Information, Education, and Family lists)
+      x-acceptance-criteria:
+        - AC-EP-03
+        - AC-EP-07
+        - AC-EP-08
+        - AC-EP-10
+        - AC-EP-11
+        - AC-EP-12
+        - AC-EP-13
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveEmployeeProfileRequest'
+      responses:
+        '200':
+          description: Profile saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeProfileResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: 'personalEmail: must be a well-formed email address'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/employees/me/profile/document:
+    post:
+      operationId: uploadSupportingDocument
+      tags:
+        - EmployeeProfile
+      summary: Upload and validate supporting document (PDF, JPG, PNG up to 5 MB)
+      x-acceptance-criteria:
+        - AC-EP-04
+        - AC-EP-05
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Supporting document validated and attached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportingDocumentDto'
+        '400':
+          description: Unsupported file type or file size exceeds 5 MB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_DOCUMENT
+                message: File must be PDF, JPG, or PNG and at most 5 MB
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    MaritalStatus:
+      type: string
+      enum:
+        - SINGLE
+        - MARRIED
+        - DIVORCED
+        - WIDOWED
+    ProfileStatus:
+      type: string
+      enum:
+        - DRAFT
+        - SUBMITTED
+    FamilyRelationship:
+      type: string
+      enum:
+        - FATHER
+        - MOTHER
+        - SIBLING
+        - SPOUSE
+        - CHILD
+    SupportingDocumentDto:
+      type: object
+      required:
+        - fileName
+        - contentType
+        - sizeBytes
+      properties:
+        fileName:
+          type: string
+          example: national-id.pdf
+        contentType:
+          type: string
+          example: application/pdf
+        sizeBytes:
+          type: integer
+          format: int64
+          maximum: 5242880
+          example: 412800
+    EducationEntryDto:
+      type: object
+      required:
+        - degreeCode
+        - degreeTitle
+        - major
+        - institution
+        - graduatedMonthYear
+      properties:
+        id:
+          type: string
+          nullable: true
+          example: edu-01
+        degreeCode:
+          type: string
+          minLength: 1
+          maxLength: 6
+          example: BBA
+        degreeTitle:
+          type: string
+          maxLength: 120
+          example: "Bachelor's Degree"
+        major:
+          type: string
+          maxLength: 150
+          example: Business Administration
+        institution:
+          type: string
+          maxLength: 200
+          example: ABC National University
+        graduatedMonthYear:
+          type: string
+          maxLength: 40
+          example: May 2018
+    FamilyMemberEntryDto:
+      type: object
+      required:
+        - fullName
+        - relationship
+        - dateOfBirth
+        - phoneNumber
+      properties:
+        id:
+          type: string
+          nullable: true
+          example: fam-01
+        fullName:
+          type: string
+          maxLength: 150
+          example: Sok Visal
+        initials:
+          type: string
+          maxLength: 4
+          example: SV
+        relationship:
+          $ref: '#/components/schemas/FamilyRelationship'
+        dateOfBirth:
+          type: string
+          format: date
+          example: '1987-07-12'
+        phoneNumber:
+          type: string
+          maxLength: 30
+          example: '+855 12 436 5798'
+    SaveEmployeeProfileRequest:
+      type: object
+      required:
+        - maritalStatus
+        - phoneCountryCode
+        - phoneNumber
+        - personalEmail
+        - emergencyCountryCode
+        - emergencyPhone
+        - currentAddress
+        - permanentAddress
+        - status
+        - educations
+        - familyMembers
+      properties:
+        maritalStatus:
+          $ref: '#/components/schemas/MaritalStatus'
+        phoneCountryCode:
+          type: string
+          example: '+855'
+        phoneNumber:
+          type: string
+          minLength: 6
+          maxLength: 20
+          example: '12 345 678'
+        personalEmail:
+          type: string
+          format: email
+          maxLength: 150
+          example: Nita123@gmail.com
+        emergencyCountryCode:
+          type: string
+          example: '+855'
+        emergencyPhone:
+          type: string
+          minLength: 6
+          maxLength: 20
+          example: '12 345 678'
+        currentAddress:
+          type: string
+          maxLength: 500
+        permanentAddress:
+          type: string
+          maxLength: 500
+        supportingDocument:
+          $ref: '#/components/schemas/SupportingDocumentDto'
+        status:
+          $ref: '#/components/schemas/ProfileStatus'
+        educations:
+          type: array
+          items:
+            $ref: '#/components/schemas/EducationEntryDto'
+        familyMembers:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyMemberEntryDto'
+    EmployeeProfileResponse:
+      allOf:
+        - type: object
+          required:
+            - employeeId
+          properties:
+            employeeId:
+              type: string
+              example: emp-0001
+        - $ref: '#/components/schemas/SaveEmployeeProfileRequest'
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string

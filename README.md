@@ -1,8 +1,8 @@
 # ARDB HRMS — Workspace
 
-Human Resource Management System for ARDB. Angular 20 micro-frontends (Webpack Module Federation) + Java/Spring Boot backend, built with a **spec-driven, agentic workflow**.
+Human Resource Management System for ARDB. Angular 20 micro-frontends (Webpack Module Federation) + Java 25 / Spring Boot 4.2 backends, built with a **spec-driven, agentic workflow**.
 
-Current focus: **employee-self-service-app** (`/self-service`, port 4203).
+Current focus: **employee-self-service-app** (`/self-service`, port `4203`) + **hrms-ess-backend** (port `8082`).
 
 ## Layout
 ```
@@ -16,15 +16,17 @@ ardb-hrms/
 │       ├── leave-request/
 │       ├── leave-approval/
 │       └── attendance-tracking/
-└── repos/                    # Clone the code repos here (not committed with specs)
+└── app/                      # Frontend & backend repositories (each with its own git history)
     ├── hrms-host/
     ├── training-app/
     ├── employee-self-service-app/
-    └── hrms-ess-backend/     # New Spring Boot service (to be created)
+    ├── hrms-host-backend/
+    ├── hrms-training-backend/
+    └── hrms-ess-backend/
 ```
 
 ## Getting started
-1. Verify the three Angular 20 micro-frontend repos in `repos/` (see [repos/README.md](repos/README.md)).
+1. Verify the Angular 20 micro-frontends and Spring Boot backends in `app/` (see [app/README.md](app/README.md)).
 2. Fill in `specs/employee-self-service/<feature>/ticket.md` for the first feature.
 3. Run the **spec-agent** skill → approve `requirements.md`.
 4. Run the **architect-agent** skill → approve `design.md` + `api.openapi.yaml`.

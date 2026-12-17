@@ -1,0 +1,348 @@
+openapi: 3.0.3
+info:
+  title: ARDB HRMS Host — Home Screen, Authentication & Dashboard API
+  version: 0.2.0
+  description: >
+    Contract between hrms-host and hrms-host-backend for unified Employee / HR authentication
+    and the Figma Home Dashboard feed.
+    Status: Approved. Do not change without updating design.md and re-approval.
+servers:
+  - url: http://localhost:8080/api
+    description: Local development
+  - url: https://training-dev.ardb.com.kh/api
+    description: Dev
+  - url: https://training-sta.ardb.com.kh/api
+    description: Staging
+  - url: https://staging.ardb.com.kh:8443/hrms-api-dev
+    description: Default / Production
+security:
+  - bearerAuth: []
+paths:
+  /v1/auth/login:
+    post:
+      operationId: login
+      tags:
+        - Auth
+      summary: Authenticate an Employee or HR user with username and password
+      description: >
+        Verifies credentials against active accounts in user_accounts and returns a signed
+        HS256 JWT access token alongside the user's profile, roles (EMPLOYEE or HR), and permissions.
+      security: []
+      x-acceptance-criteria:
+        - AC-HS-01
+        - AC-HS-02
+        - AC-HS-03
+        - AC-HS-04
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Blank or malformed username/password payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: 'username: must not be blank'
+        '401':
+          description: Invalid credentials or inactive user account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_CREDENTIALS
+                message: Invalid username or password
+
+  /v1/dashboard/home:
+    get:
+      operationId: getHomeDashboard
+      tags:
+        - Dashboard
+      summary: Fetch Home Screen dashboard widgets (news tiles, public holidays, leave/mission feed, leader message, quick links)
+      security:
+        - bearerAuth: []
+      x-acceptance-criteria:
+        - AC-HS-11
+      responses:
+        '200':
+          description: Home dashboard payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeDashboardResponse'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHORIZED
+                message: Valid bearer token is required
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: sok.dara
+        password:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 128
+          example: Password123!
+    AuthUser:
+      type: object
+      required:
+        - id
+        - username
+        - fullName
+        - roles
+        - permissions
+      properties:
+        id:
+          type: string
+          example: emp-0001
+        username:
+          type: string
+          example: sok.dara
+        fullName:
+          type: string
+          example: Sok Dara
+        roles:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum:
+              - EMPLOYEE
+              - HR
+          example:
+            - EMPLOYEE
+        permissions:
+          type: array
+          items:
+            type: string
+          example:
+            - ESS_VIEW
+            - TRAINING_VIEW
+    LoginResponse:
+      type: object
+      required:
+        - accessToken
+        - tokenType
+        - expiresIn
+        - user
+      properties:
+        accessToken:
+          type: string
+          description: Signed HS256 JWT containing sub (user id), username, roles, permissions, iat, and exp.
+        tokenType:
+          type: string
+          example: Bearer
+        expiresIn:
+          type: integer
+          format: int64
+          description: Token lifetime in seconds.
+          example: 28800
+        user:
+          $ref: '#/components/schemas/AuthUser'
+    NewsTileDto:
+      type: object
+      required:
+        - code
+        - labelKey
+        - icon
+        - route
+      properties:
+        code:
+          type: string
+          example: TRAINING_INFO
+        labelKey:
+          type: string
+          example: HOME.NEWS.TRAINING_INFO
+        icon:
+          type: string
+          example: school
+        route:
+          type: string
+          example: /training
+    PublicHolidayDto:
+      type: object
+      required:
+        - id
+        - nameEn
+        - nameKm
+        - dateLabelEn
+        - dateLabelKm
+        - startDate
+        - endDate
+      properties:
+        id:
+          type: string
+          example: hol-01
+        nameEn:
+          type: string
+          example: Peace Day
+        nameKm:
+          type: string
+          example: ទិវាសន្តិភាព
+        dateLabelEn:
+          type: string
+          example: Tuesday, December 29, 2026
+        dateLabelKm:
+          type: string
+          example: ថ្ងៃអង្គារ ទី២៩ ខែធ្នូ ឆ្នាំ២០២៦
+        startDate:
+          type: string
+          format: date
+          example: '2026-12-29'
+        endDate:
+          type: string
+          format: date
+          example: '2026-12-29'
+    LeaveMissionItemDto:
+      type: object
+      required:
+        - id
+        - employeeName
+        - initials
+        - typeEn
+        - typeKm
+        - startDateLabel
+        - endDateLabel
+        - dayCount
+        - delegation
+      properties:
+        id:
+          type: string
+          example: lm-01
+        employeeName:
+          type: string
+          example: Ms. Sok Sreymom
+        initials:
+          type: string
+          example: SS
+        typeEn:
+          type: string
+          example: Annual Leave
+        typeKm:
+          type: string
+          example: ច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំ
+        startDateLabel:
+          type: string
+          example: 15-May-2026
+        endDateLabel:
+          type: string
+          example: 15-May-2026
+        dayCount:
+          type: integer
+          example: 1
+        delegation:
+          type: string
+          example: Mrs. Chan Sophea
+    LeaderMessageDto:
+      type: object
+      required:
+        - bankNameEn
+        - bankNameKm
+        - quoteEn
+        - quoteKm
+        - leaderNameEn
+        - leaderNameKm
+      properties:
+        bankNameEn:
+          type: string
+          example: ARDB Bank
+        bankNameKm:
+          type: string
+          example: ធនាគារ ARDB
+        quoteEn:
+          type: string
+        quoteKm:
+          type: string
+        leaderNameEn:
+          type: string
+        leaderNameKm:
+          type: string
+    QuickLinkDto:
+      type: object
+      required:
+        - code
+        - labelKey
+        - linkTextKey
+        - url
+      properties:
+        code:
+          type: string
+          example: WEBSITE
+        labelKey:
+          type: string
+          example: HOME.LINKS.VISIT_WEBSITE_LABEL
+        linkTextKey:
+          type: string
+          example: HOME.LINKS.VISIT_WEBSITE_TEXT
+        url:
+          type: string
+          example: https://www.ardb.com.kh
+    HomeDashboardResponse:
+      type: object
+      required:
+        - newsTiles
+        - publicHolidays
+        - leaveAndMissions
+        - leaderMessage
+        - quickLinks
+      properties:
+        newsTiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewsTileDto'
+        publicHolidays:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicHolidayDto'
+        leaveAndMissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveMissionItemDto'
+        leaderMessage:
+          $ref: '#/components/schemas/LeaderMessageDto'
+        quickLinks:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuickLinkDto'
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string

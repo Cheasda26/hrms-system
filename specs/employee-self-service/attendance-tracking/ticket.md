@@ -14,5 +14,6 @@ Employees can view their attendance records (check-in / check-out, late, absent)
 - [ ] Period views (day / month) and export?
 
 ## References
-- `repos/employee-self-service-app/src/app/self-service/mock/employee.mock.ts`
-- `repos/employee-self-service-app/src/app/self-service/self-service.routes.ts`
+- `app/employee-self-service-app/src/app/self-service/mock/employee.mock.ts`
+- `app/employee-self-service-app/src/app/self-service/self-service.routes.ts`
+- `app/hrms-ess-backend/`

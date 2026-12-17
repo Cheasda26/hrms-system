@@ -7,7 +7,7 @@ description: Phase 1 of spec-driven development. Reads a feature's ticket.md and
 
 ## Inputs
 - `specs/<app>/<feature>/ticket.md`
-- Existing code in `repos/` (routes, mock data, models, i18n files) — read only
+- Existing code in `app/` (routes, mock data, models, i18n files, backend configs) — read only
 - `AGENTS.md`, `docs/architecture.md`
 
 ## Output
