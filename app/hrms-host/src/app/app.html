@@ -1,0 +1,113 @@
+@if (auth.isAuthenticated()) {
+  <mat-sidenav-container class="shell" data-testid="authenticated-shell">
+    <mat-sidenav class="shell-rail" mode="side" opened disableClose data-testid="shell-rail">
+      <a routerLink="/" class="rail-logo" [attr.aria-label]="'APP.TITLE' | translate">
+        <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+          <circle cx="24" cy="24" r="22" fill="#ffffff" stroke="#006837" stroke-width="2" />
+          <circle cx="24" cy="24" r="18" fill="rgba(0, 104, 55, 0.08)" stroke="#006837" stroke-width="1" stroke-dasharray="2 1.5" />
+          <path d="M24 12 L31 19 L29 19 L29 29 L19 29 L19 19 L17 19 Z" fill="#006837" />
+          <path d="M15 31 C19 34, 29 34, 33 31" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" />
+          <rect x="22" y="22" width="4" height="7" rx="1" fill="#ffffff" />
+        </svg>
+      </a>
+      <mat-nav-list>
+        @for (item of navItems; track item.path) {
+          <a
+            mat-list-item
+            [routerLink]="item.path"
+            routerLinkActive
+            #rla="routerLinkActive"
+            [activated]="rla.isActive"
+            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+            [attr.title]="item.labelKey | translate"
+            [attr.aria-label]="item.labelKey | translate"
+            data-testid="rail-nav-link"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          </a>
+        }
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="shell-content-wrap">
+      <mat-toolbar class="shell-header" data-testid="shell-header">
+        <h1 class="header-title">{{ pageTitleKey() | translate }}</h1>
+        <span class="spacer"></span>
+
+        <mat-button-toggle-group
+          class="hrms-lang-pill"
+          hideSingleSelectionIndicator
+          [value]="activeLang()"
+          (change)="useLanguage($event.value)"
+          [attr.aria-label]="'APP.LANGUAGE' | translate"
+        >
+          <mat-button-toggle value="en" data-testid="lang-en">
+            <svg class="hrms-flag" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#012169" />
+              <path d="M0 0 L24 24 M24 0 L0 24" stroke="#ffffff" stroke-width="4" />
+              <path d="M0 0 L24 24 M24 0 L0 24" stroke="#C8102E" stroke-width="2" />
+              <path d="M12 0 V24 M0 12 H24" stroke="#ffffff" stroke-width="6" />
+              <path d="M12 0 V24 M0 12 H24" stroke="#C8102E" stroke-width="3.5" />
+            </svg>
+            <span>{{ 'LANG.SHORT_EN' | translate }}</span>
+          </mat-button-toggle>
+          <mat-button-toggle value="km" data-testid="lang-km">
+            <svg class="hrms-flag" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#032EA1" />
+              <rect x="0" y="6" width="24" height="12" fill="#E00025" />
+              <path d="M7 15 H17 L16 11 L14 12.5 L12 9.5 L10 12.5 L8 11 Z" fill="#ffffff" />
+            </svg>
+            <span>{{ 'LANG.SHORT_KM' | translate }}</span>
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <button mat-icon-button class="header-notif-btn" [attr.aria-label]="'APP.NOTIFICATIONS' | translate">
+          <mat-icon>notifications_none</mat-icon>
+          <span class="notif-dot" aria-hidden="true"></span>
+        </button>
+        <button mat-icon-button class="header-notif-btn" [attr.aria-label]="'APP.MESSAGES' | translate">
+          <mat-icon>mail_outline</mat-icon>
+          <span class="notif-dot" aria-hidden="true"></span>
+        </button>
+
+        @if (auth.currentUser(); as user) {
+          <button
+            mat-button
+            class="user-trigger"
+            [matMenuTriggerFor]="userMenu"
+            data-testid="user-menu-trigger"
+          >
+            <span class="user-avatar" data-testid="user-initials">{{ auth.userInitials() }}</span>
+            <span class="user-info">
+              <span class="user-name" data-testid="user-fullname">{{ user.fullName }}</span>
+              <span class="user-role" data-testid="user-role">{{ primaryRoleKey() | translate }}</span>
+            </span>
+          </button>
+          <mat-menu #userMenu="matMenu">
+            <button mat-menu-item (click)="logout()" data-testid="logout-btn">
+              <mat-icon>logout</mat-icon>
+              <span>{{ 'APP.LOGOUT' | translate }}</span>
+            </button>
+          </mat-menu>
+        }
+      </mat-toolbar>
+
+      <main class="shell-content">
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+} @else {
+  <div class="unauth" data-testid="unauthenticated-shell">
+    <mat-button-toggle-group
+      class="hrms-lang-pill"
+      hideSingleSelectionIndicator
+      [value]="activeLang()"
+      (change)="useLanguage($event.value)"
+    >
+      <mat-button-toggle value="en">{{ 'LANG.SHORT_EN' | translate }}</mat-button-toggle>
+      <mat-button-toggle value="km">{{ 'LANG.SHORT_KM' | translate }}</mat-button-toggle>
+    </mat-button-toggle-group>
+    <main><router-outlet /></main>
+  </div>
+}

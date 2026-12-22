@@ -1,0 +1,7 @@
+{
+  "APP": { "STANDALONE_TITLE": "Training (standalone dev)" },
+  "TRAINING": {
+    "TITLE": "Training",
+    "HOME": { "INTRO": "Training requests, approvals and master data will appear here." }
+  }
+}

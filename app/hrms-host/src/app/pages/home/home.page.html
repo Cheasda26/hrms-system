@@ -1,0 +1,185 @@
+@if (errorKey(); as err) {
+  <mat-card appearance="outlined" class="dashboard-error" role="alert" data-testid="dashboard-error">
+    <mat-card-content>{{ err | translate }}</mat-card-content>
+  </mat-card>
+}
+
+<div class="dashboard-grid" data-testid="home-dashboard-grid">
+  <!-- Left Column: News (Last Update) + Upcoming Public Holiday -->
+  <div class="dashboard-col">
+    <mat-card appearance="outlined" class="hrms-card" data-testid="news-card">
+      <mat-card-header>
+        <mat-card-title>
+          <span>{{ 'HOME.NEWS.TITLE' | translate }}<sup class="news-dot">*</sup></span>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="news-grid">
+        @for (tile of data()?.newsTiles ?? []; track tile.code) {
+          <a
+            mat-stroked-button
+            class="hrms-news-tile"
+            [routerLink]="tile.route"
+            [attr.data-testid]="'news-tile-' + tile.code"
+          >
+            <mat-icon>{{ tile.icon }}</mat-icon>
+            <span>{{ tile.labelKey | translate }}</span>
+          </a>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="hrms-card" data-testid="holidays-card">
+      <mat-card-header>
+        <mat-card-title>{{ 'HOME.HOLIDAYS.TITLE' | translate }}</mat-card-title>
+        <span class="card-action">{{ 'HOME.VIEW_ALL' | translate }}</span>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-list class="hrms-holiday-list">
+          @for (h of pagedHolidays(); track h.id; let even = $even) {
+            <mat-list-item
+              class="hrms-holiday-row"
+              [class.hrms-holiday-row--soft]="even"
+              [class.hrms-holiday-row--outlined]="!even"
+              data-testid="holiday-item"
+            >
+              <span matListItemTitle>{{ isKhmer() ? h.nameKm : h.nameEn }}</span>
+              <span matListItemLine>{{ isKhmer() ? h.dateLabelKm : h.dateLabelEn }}</span>
+            </mat-list-item>
+          }
+        </mat-list>
+        <mat-paginator
+          class="hrms-paginator"
+          hidePageSize
+          [length]="holidaysTotal()"
+          [pageSize]="holidaysPageSize"
+          [pageIndex]="holidaysPage() - 1"
+          (page)="setHolidaysPage($event.pageIndex + 1)"
+          data-testid="holidays-paginator"
+        />
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Center Column: Leave and Mission -->
+  <div class="dashboard-col">
+    <mat-card appearance="outlined" class="hrms-card" data-testid="leave-mission-card">
+      <mat-card-header>
+        <mat-card-title>{{ 'HOME.LEAVE_MISSION.TITLE' | translate }}</mat-card-title>
+        <span class="card-action">{{ 'HOME.VIEW_ALL' | translate }}</span>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-list class="hrms-leave-list">
+          @for (item of pagedLeaveMissions(); track item.id) {
+            <mat-list-item class="hrms-leave-item" data-testid="leave-mission-item">
+              <div class="leave-row">
+                <div class="avatar">{{ item.initials }}</div>
+                <div class="leave-body">
+                  <div class="leave-name">{{ item.employeeName }}</div>
+                  <div class="leave-meta">
+                    <span class="meta-label">{{ 'HOME.LEAVE_MISSION.TYPE' | translate }}</span>
+                    <span class="meta-val">{{ isKhmer() ? item.typeKm : item.typeEn }}</span>
+
+                    <span class="meta-label">{{ 'HOME.LEAVE_MISSION.DATE' | translate }}</span>
+                    <span class="meta-val">{{ item.startDateLabel }} &rarr; {{ item.endDateLabel }}</span>
+
+                    <span class="meta-label">{{ 'HOME.LEAVE_MISSION.NO_OF_DAY' | translate }}</span>
+                    <span class="meta-val">
+                      {{ item.dayCount }} {{ 'HOME.LEAVE_MISSION.DAYS_UNIT' | translate }}
+                    </span>
+
+                    <span class="meta-label">{{ 'HOME.LEAVE_MISSION.DELEGATION' | translate }}</span>
+                    <span class="meta-val">{{ item.delegation }}</span>
+                  </div>
+                </div>
+              </div>
+            </mat-list-item>
+          }
+        </mat-list>
+        <mat-paginator
+          class="hrms-paginator"
+          hidePageSize
+          [length]="leaveMissionsTotal()"
+          [pageSize]="leaveMissionsPageSize"
+          [pageIndex]="leaveMissionsPage() - 1"
+          (page)="setLeaveMissionsPage($event.pageIndex + 1)"
+          data-testid="leave-paginator"
+        />
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Right Column: Leader Message + Calendar + Link Connection -->
+  <div class="dashboard-col">
+    @if (data()?.leaderMessage; as leader) {
+      <mat-card appearance="outlined" class="hrms-card hrms-leader-card" data-testid="leader-card">
+        <mat-card-header>
+          <mat-card-title>{{ 'HOME.LEADER.TITLE' | translate }}</mat-card-title>
+          <span class="card-action">{{ 'HOME.SEE_ALL' | translate }}</span>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="leader-banner">
+            <div class="leader-bank">
+              <mat-icon class="leader-crest">account_balance</mat-icon>
+              <span>{{ isKhmer() ? leader.bankNameKm : leader.bankNameEn }}</span>
+            </div>
+            <div class="leader-quote-box">
+              <span class="quote-mark quote-mark--open" aria-hidden="true">&ldquo;</span>
+              <blockquote class="leader-quote">
+                {{ isKhmer() ? leader.quoteKm : leader.quoteEn }}
+              </blockquote>
+              <span class="quote-mark quote-mark--close" aria-hidden="true">&rdquo;</span>
+            </div>
+            <div class="leader-author">
+              &mdash; {{ isKhmer() ? leader.leaderNameKm : leader.leaderNameEn }}
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <mat-card appearance="outlined" class="hrms-card" data-testid="calendar-card">
+      <mat-card-header>
+        <mat-card-title>{{ 'HOME.CALENDAR.TITLE' | translate }}</mat-card-title>
+        <span class="card-action" data-testid="calendar-label">{{ todayHeaderLabel() }}</span>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="hrms-calendar-frame">
+          <mat-calendar
+            [startAt]="calendarDate()"
+            [selected]="calendarDate()"
+            (monthSelected)="onMonthSelected($event)"
+            (selectedChange)="onDateSelected($event)"
+          />
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="hrms-card" data-testid="links-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon class="links-icon">link</mat-icon>
+          <span>{{ 'HOME.LINKS.TITLE' | translate }}</span>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-nav-list class="hrms-links-list">
+          @for (lnk of data()?.quickLinks ?? []; track lnk.code) {
+            <a
+              mat-list-item
+              class="hrms-link-row"
+              [href]="lnk.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="quick-link-item"
+            >
+              <div class="quick-link-inner">
+                <span class="quick-link-label">{{ lnk.labelKey | translate }}</span>
+                <span class="quick-link-anchor">{{ lnk.linkTextKey | translate }}</span>
+              </div>
+            </a>
+          }
+        </mat-nav-list>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

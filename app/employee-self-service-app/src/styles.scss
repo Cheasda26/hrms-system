@@ -1,0 +1,241 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: mat.$green-palette,
+      typography: Inter,
+      density: 0,
+    )
+  );
+}
+
+:root {
+  --hrms-primary: #006837;
+  --hrms-primary-bg-10: rgba(0, 104, 55, 0.1);
+  --hrms-bg-page: #f5f7fa;
+  --hrms-surface-card: #ffffff;
+  --hrms-surface-subtle: #f5f7fa;
+  --hrms-text-primary: #0f172a;
+  --hrms-text-secondary: #64748b;
+  --hrms-text-tertiary: #94a3b8;
+  --hrms-text-on-primary: #ffffff;
+  --hrms-border: #e2e8f0;
+  --hrms-border-input-focus: #006837;
+  --hrms-status-success: #16a34a;
+  --hrms-status-success-bg: rgba(22, 163, 74, 0.1);
+  --hrms-status-warning: #d97706;
+  --hrms-status-warning-bg: rgba(217, 119, 6, 0.1);
+  --hrms-status-alert: #ea580c;
+  --hrms-status-alert-bg: rgba(234, 88, 12, 0.1);
+  --hrms-status-error: #dc2626;
+  --hrms-status-error-bg: rgba(220, 38, 38, 0.1);
+  --hrms-status-info: #2563eb;
+  --hrms-status-info-bg: rgba(37, 99, 235, 0.1);
+  --hrms-status-pending: #6b7280;
+  --hrms-status-pending-bg: rgba(107, 114, 128, 0.1);
+  --hrms-fs-main-title: 32px;
+  --hrms-lh-main-title: 40px;
+  --hrms-fs-heading: 24px;
+  --hrms-lh-heading: 32px;
+  --hrms-fs-subheading: 20px;
+  --hrms-lh-subheading: 28px;
+  --hrms-fs-title-card: 18px;
+  --hrms-lh-title-card: 24px;
+  --hrms-fs-body: 16px;
+  --hrms-lh-body: 24px;
+  --hrms-fs-label: 14px;
+  --hrms-lh-label: 20px;
+  --hrms-fs-caption: 12px;
+  --hrms-lh-caption: 16px;
+  --hrms-space-xs: 4px;
+  --hrms-space-s: 8px;
+  --hrms-space-md1: 12px;
+  --hrms-space-md2: 16px;
+  --hrms-space-lg: 24px;
+  --hrms-space-xl: 32px;
+  --hrms-space-2xl: 48px;
+  --hrms-pad-xs: 4px;
+  --hrms-pad-s: 8px;
+  --hrms-pad-md1: 12px;
+  --hrms-pad-md2: 16px;
+  --hrms-pad-lg: 24px;
+  --hrms-pad-xl: 32px;
+  --hrms-pad-2xl: 48px;
+  --hrms-radius-xs: 4px;
+  --hrms-radius-s: 8px;
+  --hrms-radius-md: 12px;
+  --hrms-radius-lg: 16px;
+  --hrms-radius-xl: 24px;
+  --hrms-radius-2xl: 32px;
+  --hrms-radius-full: 999px;
+  --mat-sys-primary: var(--hrms-primary);
+  --mat-sys-on-primary: var(--hrms-text-on-primary);
+  --mat-sys-primary-container: var(--hrms-primary-bg-10);
+  --mat-sys-on-primary-container: var(--hrms-primary);
+  --mat-sys-background: var(--hrms-bg-page);
+  --mat-sys-surface: var(--hrms-surface-card);
+  --mat-sys-surface-container-low: var(--hrms-surface-card);
+  --mat-sys-surface-container: var(--hrms-surface-card);
+  --mat-sys-on-surface: var(--hrms-text-primary);
+  --mat-sys-on-surface-variant: var(--hrms-text-secondary);
+  --mat-sys-outline-variant: var(--hrms-border);
+  --mat-sys-error: var(--hrms-status-error);
+  --mat-sys-corner-large: var(--hrms-radius-lg);
+  --mat-sys-corner-medium: var(--hrms-radius-md);
+  --mat-sys-corner-small: var(--hrms-radius-s);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', Roboto, 'Noto Sans Khmer', sans-serif;
+  background: var(--hrms-bg-page);
+  color: var(--hrms-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.ep-panel.mat-expansion-panel {
+  background: var(--hrms-surface-card) !important;
+  border: 1px solid var(--hrms-border) !important;
+  border-radius: var(--hrms-radius-lg) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+
+  .mat-expansion-panel-header {
+    height: auto !important;
+    min-height: 76px;
+    padding: 18px 24px !important;
+    align-items: center;
+  }
+
+  .mat-expansion-panel-header-title {
+    margin-right: 12px;
+    flex: 1;
+  }
+
+  .mat-expansion-panel-header-description {
+    margin-right: 12px;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .mat-expansion-panel-body {
+    padding: 0 24px 24px !important;
+  }
+}
+
+.ep-add-btn.mat-mdc-outlined-button {
+  border-color: var(--hrms-primary) !important;
+  color: var(--hrms-primary) !important;
+  border-radius: 10px !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.ep-upload-dropzone.mat-mdc-card {
+  border: 1.5px dashed rgba(0, 104, 55, 0.45) !important;
+  background: rgba(0, 104, 55, 0.06) !important;
+  border-radius: var(--hrms-radius-md) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: rgba(0, 104, 55, 0.1) !important;
+    border-color: var(--hrms-primary) !important;
+  }
+}
+
+.ep-item-card.mat-mdc-card {
+  border: 1px solid var(--hrms-border) !important;
+  border-radius: var(--hrms-radius-md) !important;
+  background: var(--hrms-surface-card) !important;
+  box-shadow: none !important;
+  padding: 16px !important;
+}
+
+.ep-icon-edit.mat-mdc-icon-button {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 5px !important;
+  border-radius: 8px !important;
+  background: var(--hrms-primary-bg-10) !important;
+  color: var(--hrms-primary) !important;
+
+  .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.ep-icon-delete.mat-mdc-icon-button {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 5px !important;
+  border-radius: 8px !important;
+  background: var(--hrms-status-error-bg) !important;
+  color: var(--hrms-status-error) !important;
+
+  .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.ep-rel-chip.mat-mdc-chip {
+  --mdc-chip-elevated-container-color: rgba(0, 104, 55, 0.1);
+  --mdc-chip-label-text-color: #006837;
+  --mdc-chip-outline-width: 0;
+  height: 22px !important;
+  border-radius: 999px !important;
+  background: var(--hrms-primary-bg-10) !important;
+
+  .mdc-evolution-chip__text-label {
+    color: var(--hrms-primary) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+  }
+}
+
+.ep-back-btn.mat-mdc-outlined-button {
+  border-color: var(--hrms-border) !important;
+  color: var(--hrms-text-secondary) !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+}
+
+.ep-draft-btn.mat-mdc-outlined-button {
+  background: var(--hrms-primary-bg-10) !important;
+  border-color: transparent !important;
+  color: var(--hrms-primary) !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+  padding: 0 18px !important;
+  font-weight: 600 !important;
+}
+
+.ep-submit-btn.mat-mdc-unelevated-button {
+  background: var(--hrms-primary) !important;
+  color: var(--hrms-text-on-primary) !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+  padding: 0 20px !important;
+  font-weight: 600 !important;
+}

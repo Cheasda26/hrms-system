@@ -1,0 +1,4 @@
+{
+  "training-app": "https://staging.ardb.com.kh/hrmsTrainingMicro/remoteEntry.js",
+  "employee-self-service-app": "https://staging.ardb.com.kh/hrms-ess-micro/remoteEntry.js"
+}

@@ -1,0 +1,4 @@
+{
+  "training-app": "http://localhost:4201/remoteEntry.js",
+  "employee-self-service-app": "http://localhost:4203/remoteEntry.js"
+}

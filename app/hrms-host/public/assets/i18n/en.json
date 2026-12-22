@@ -1,0 +1,85 @@
+{
+  "APP": {
+    "TITLE": "ARDB HRMS",
+    "LANGUAGE": "Language",
+    "LOGOUT": "Logout",
+    "NOTIFICATIONS": "Notifications",
+    "MESSAGES": "Messages"
+  },
+  "LANG": {
+    "en": "English",
+    "km": "ខ្មែរ",
+    "SHORT_EN": "ENG",
+    "SHORT_KM": "KH"
+  },
+  "ROLE": {
+    "EMPLOYEE": "Employee",
+    "HR": "HR"
+  },
+  "NAV": {
+    "HOME": "Home",
+    "SELF_SERVICE": "Self Service",
+    "TRAINING": "Training",
+    "TOGGLE_MENU": "Toggle menu"
+  },
+  "LOGIN": {
+    "TITLE": "Sign in to ARDB HRMS",
+    "SUBTITLE": "Use your Employee or HR account credentials.",
+    "USERNAME": "Username",
+    "PASSWORD": "Password",
+    "SUBMIT": "Sign in",
+    "USERNAME_REQUIRED": "Username is required.",
+    "PASSWORD_REQUIRED": "Password is required.",
+    "ERROR_INVALID_CREDENTIALS": "Invalid username or password.",
+    "ERROR_GENERIC": "Unable to sign in right now. Please try again."
+  },
+  "HOME": {
+    "PAGE_TITLE": "Home",
+    "WELCOME": "Welcome to ARDB HRMS",
+    "WELCOME_USER": "Welcome, {{name}}",
+    "INTRO": "Choose a module to get started.",
+    "SELF_SERVICE_DESC": "Your profile, attendance and leave.",
+    "TRAINING_DESC": "Training requests and approvals.",
+    "OPEN": "Open",
+    "VIEW_ALL": "View all",
+    "SEE_ALL": "See all",
+    "ERROR_LOAD": "Unable to load dashboard data.",
+    "NEWS": {
+      "TITLE": "News (Last Update)",
+      "LEGAL_DOCUMENT": "Legal Document",
+      "TRAINING_INFO": "Training Info",
+      "NOTIFICATION": "Notification",
+      "VACANCIES": "Vacancies"
+    },
+    "HOLIDAYS": {
+      "TITLE": "Upcoming Public Holiday"
+    },
+    "LEAVE_MISSION": {
+      "TITLE": "Leave and Mission",
+      "TYPE": "Type:",
+      "DATE": "Date:",
+      "NO_OF_DAY": "No of Day:",
+      "DAYS_UNIT": "Day(s)",
+      "DELEGATION": "Delegation:"
+    },
+    "LEADER": {
+      "TITLE": "Leader Message"
+    },
+    "CALENDAR": {
+      "TITLE": "Calendar"
+    },
+    "LINKS": {
+      "TITLE": "Link Connection:",
+      "VISIT_WEBSITE_LABEL": "Visit Website:",
+      "VISIT_WEBSITE_TEXT": "Visit Website.",
+      "TV_LABEL": "TV:",
+      "TV_TEXT": "TV.",
+      "APPLICATION_LABEL": "Application:",
+      "APPLICATION_TEXT": "Application."
+    }
+  },
+  "ERRORS": {
+    "NOT_FOUND": "The page you are looking for does not exist.",
+    "BACK_HOME": "Back to home"
+  }
+}

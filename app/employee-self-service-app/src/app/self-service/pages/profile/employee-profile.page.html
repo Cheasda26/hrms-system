@@ -1,0 +1,324 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<div class="ep-surface">
+  <mat-accordion multi class="ep-grid">
+    <!-- Left Column: General Information -->
+    <mat-expansion-panel [expanded]="true" class="ep-panel ep-left-col">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <div class="ep-header-stack">
+            <span class="ep-header-title">{{ 'EP.GENERAL.TITLE' | translate }}</span>
+            <span class="ep-header-sub">{{ 'EP.GENERAL.SUBTITLE' | translate }}</span>
+          </div>
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <form [formGroup]="form" class="ep-form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'EP.GENERAL.MARITAL_STATUS' | translate }}</mat-label>
+          <mat-select formControlName="maritalStatus" data-testid="marital-status-select">
+            @for (status of maritalStatuses; track status) {
+              <mat-option [value]="status">{{ 'EP.MARITAL.' + status | translate }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.maritalStatus.invalid && form.controls.maritalStatus.touched) {
+            <mat-error>{{ 'EP.VALIDATION.REQUIRED' | translate }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'EP.GENERAL.PHONE_NUMBER' | translate }}</mat-label>
+          <span matTextPrefix class="ep-phone-prefix">
+            <span>{{ profile()?.phoneCountryCode || '+855' }}</span>
+            <svg class="ep-flag" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#032EA1" />
+              <rect x="0" y="6" width="24" height="12" fill="#E00025" />
+              <path d="M7 15 H17 L16 11 L14 12.5 L12 9.5 L10 12.5 L8 11 Z" fill="#ffffff" />
+            </svg>
+          </span>
+          <input matInput formControlName="phoneNumber" data-testid="phone-input" />
+          @if (form.controls.phoneNumber.invalid && form.controls.phoneNumber.touched) {
+            <mat-error>{{ 'EP.VALIDATION.REQUIRED' | translate }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'EP.GENERAL.PERSONAL_EMAIL' | translate }}</mat-label>
+          <input matInput type="email" formControlName="personalEmail" data-testid="email-input" />
+          @if (form.controls.personalEmail.hasError('required') && form.controls.personalEmail.touched) {
+            <mat-error>{{ 'EP.VALIDATION.REQUIRED' | translate }}</mat-error>
+          } @else if (
+            form.controls.personalEmail.hasError('email') && form.controls.personalEmail.touched
+          ) {
+            <mat-error data-testid="email-error">{{ 'EP.VALIDATION.EMAIL' | translate }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'EP.GENERAL.EMERGENCY_CONTACT' | translate }}</mat-label>
+          <span matTextPrefix class="ep-phone-prefix">
+            <span>{{ profile()?.emergencyCountryCode || '+855' }}</span>
+            <svg class="ep-flag" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#032EA1" />
+              <rect x="0" y="6" width="24" height="12" fill="#E00025" />
+              <path d="M7 15 H17 L16 11 L14 12.5 L12 9.5 L10 12.5 L8 11 Z" fill="#ffffff" />
+            </svg>
+          </span>
+          <input matInput formControlName="emergencyPhone" data-testid="emergency-input" />
+          @if (form.controls.emergencyPhone.invalid && form.controls.emergencyPhone.touched) {
+            <mat-error>{{ 'EP.VALIDATION.REQUIRED' | translate }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="ep-span-2">
+          <mat-label>{{ 'EP.GENERAL.CURRENT_ADDRESS' | translate }}</mat-label>
+          <textarea
+            matInput
+            rows="2"
+            formControlName="currentAddress"
+            data-testid="current-address-input"
+          ></textarea>
+          @if (form.controls.currentAddress.invalid && form.controls.currentAddress.touched) {
+            <mat-error>{{ 'EP.VALIDATION.REQUIRED' | translate }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="ep-span-2">
+          <mat-label>{{ 'EP.GENERAL.PERMANENT_ADDRESS' | translate }}</mat-label>
+          <textarea
+            matInput
+            rows="2"
+            formControlName="permanentAddress"
+            data-testid="permanent-address-input"
+          ></textarea>
+          @if (form.controls.permanentAddress.invalid && form.controls.permanentAddress.touched) {
+            <mat-error>{{ 'EP.VALIDATION.REQUIRED' | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </form>
+
+      <div class="ep-doc-section">
+        <div class="ep-doc-heading">{{ 'EP.DOC.TITLE' | translate }}</div>
+        <div class="ep-doc-sub">{{ 'EP.DOC.SUBTITLE' | translate }}</div>
+
+        <mat-card
+          appearance="outlined"
+          class="ep-upload-dropzone"
+          data-testid="upload-dropzone"
+          (click)="fileInput.click()"
+          (dragover)="onDragOver($event)"
+          (drop)="onFileDropped($event)"
+        >
+          <mat-card-content class="ep-upload-body">
+            <input
+              #fileInput
+              type="file"
+              hidden
+              accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+              data-testid="file-input"
+              (click)="$event.stopPropagation()"
+              (change)="onFileSelected($event)"
+            />
+            <span class="ep-upload-circle" aria-hidden="true">
+              <mat-icon>cloud_upload</mat-icon>
+            </span>
+            <span class="ep-upload-text">{{ 'EP.DOC.DROPZONE' | translate }}</span>
+            <span class="ep-upload-hint">{{ 'EP.DOC.MAX_SIZE' | translate }}</span>
+
+            @if (documentUploading()) {
+              <mat-progress-bar mode="indeterminate" />
+            }
+
+            @if (profile()?.supportingDocument; as doc) {
+              <mat-chip-set aria-label="Attached document" (click)="$event.stopPropagation()">
+                <mat-chip highlighted data-testid="attached-doc-chip">
+                  <mat-icon matChipAvatar>description</mat-icon>
+                  {{ doc.fileName }} ({{ doc.sizeBytes / 1024 | number: '1.0-0' }} KB)
+                </mat-chip>
+              </mat-chip-set>
+            }
+
+            @if (docErrorKey(); as errKey) {
+              <mat-error data-testid="doc-error">{{ errKey | translate }}</mat-error>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-expansion-panel>
+
+    <!-- Right Column: Education + Family -->
+    <div class="ep-right-col">
+      <mat-expansion-panel [expanded]="true" class="ep-panel">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <div class="ep-header-stack">
+              <span class="ep-header-title">{{ 'EP.EDU.TITLE' | translate }}</span>
+              <span class="ep-header-sub">{{ 'EP.EDU.SUBTITLE' | translate }}</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description>
+            <button
+              mat-stroked-button
+              type="button"
+              class="ep-add-btn"
+              data-testid="add-education-btn"
+              (click)="$event.stopPropagation(); openAddEducation()"
+            >
+              <mat-icon>add</mat-icon>
+              {{ 'EP.EDU.ADD' | translate }}
+            </button>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="ep-card-stack">
+          @for (edu of profile()?.educations ?? []; track edu.id ?? edu.degreeTitle) {
+            <mat-card appearance="outlined" class="ep-item-card" data-testid="education-card">
+              <div class="ep-item-row">
+                <div class="ep-avatar-primary" data-testid="education-badge">
+                  {{ edu.degreeCode }}
+                </div>
+                <div class="ep-item-body">
+                  <div class="ep-item-title">{{ edu.degreeTitle }}</div>
+                  <div class="ep-item-line">{{ edu.major }}</div>
+                  <div class="ep-item-line">{{ edu.institution }}</div>
+                  <div class="ep-item-meta">
+                    <mat-icon class="ep-meta-icon">date_range</mat-icon>
+                    <span>{{ 'EP.EDU.GRADUATED' | translate }}</span>
+                    <strong>{{ edu.graduatedMonthYear }}</strong>
+                  </div>
+                </div>
+                <div class="ep-item-actions">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="ep-icon-edit"
+                    data-testid="edit-education-btn"
+                    (click)="openEditEducation(edu)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="ep-icon-delete"
+                    data-testid="delete-education-btn"
+                    (click)="removeEducation(edu.id)"
+                  >
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </mat-card>
+          }
+        </div>
+      </mat-expansion-panel>
+
+      <mat-expansion-panel [expanded]="true" class="ep-panel">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <div class="ep-header-stack">
+              <span class="ep-header-title">{{ 'EP.FAM.TITLE' | translate }}</span>
+              <span class="ep-header-sub">{{ 'EP.FAM.SUBTITLE' | translate }}</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description>
+            <button
+              mat-stroked-button
+              type="button"
+              class="ep-add-btn"
+              data-testid="add-family-btn"
+              (click)="$event.stopPropagation(); openAddFamilyMember()"
+            >
+              <mat-icon>add</mat-icon>
+              {{ 'EP.FAM.ADD' | translate }}
+            </button>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="ep-card-stack">
+          @for (member of profile()?.familyMembers ?? []; track member.id ?? member.fullName) {
+            <mat-card appearance="outlined" class="ep-item-card" data-testid="family-card">
+              <div class="ep-item-row">
+                <div class="ep-avatar-outline" data-testid="family-initials">
+                  {{ initialsFor(member) }}
+                </div>
+                <div class="ep-item-body">
+                  <div class="ep-title-row">
+                    <span class="ep-item-title">{{ member.fullName }}</span>
+                    <mat-chip-set>
+                      <mat-chip class="ep-rel-chip" data-testid="family-relationship-chip">
+                        {{ 'EP.REL.' + member.relationship | translate }}
+                      </mat-chip>
+                    </mat-chip-set>
+                  </div>
+                  <div class="ep-item-line">
+                    {{ 'EP.FAM.DOB' | translate }}
+                    <strong>{{ member.dateOfBirth | date: 'dd MMMM yyyy' }}</strong>
+                  </div>
+                  <div class="ep-item-meta">
+                    <mat-icon class="ep-meta-icon">call</mat-icon>
+                    <span>{{ member.phoneNumber }}</span>
+                  </div>
+                </div>
+                <div class="ep-item-actions">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="ep-icon-edit"
+                    data-testid="edit-family-btn"
+                    (click)="openEditFamilyMember(member)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="ep-icon-delete"
+                    data-testid="delete-family-btn"
+                    (click)="removeFamilyMember(member.id)"
+                  >
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </mat-card>
+          }
+        </div>
+      </mat-expansion-panel>
+    </div>
+  </mat-accordion>
+
+  <footer class="ep-action-bar">
+    <button mat-stroked-button type="button" class="ep-back-btn" data-testid="back-btn" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      {{ 'EP.ACTIONS.BACK' | translate }}
+    </button>
+
+    <div class="ep-action-right">
+      <button
+        mat-stroked-button
+        type="button"
+        class="ep-draft-btn"
+        data-testid="save-draft-btn"
+        [disabled]="saving()"
+        (click)="saveDraft()"
+      >
+        <mat-icon>save</mat-icon>
+        {{ 'EP.ACTIONS.SAVE_DRAFT' | translate }}
+      </button>
+      <button
+        mat-flat-button
+        type="button"
+        class="ep-submit-btn"
+        data-testid="review-submit-btn"
+        [disabled]="saving()"
+        (click)="reviewAndSubmit()"
+      >
+        <mat-icon>check</mat-icon>
+        {{ 'EP.ACTIONS.REVIEW_SUBMIT' | translate }}
+      </button>
+    </div>
+  </footer>
+</div>

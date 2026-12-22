@@ -1,0 +1,87 @@
+{
+  "APP": { "STANDALONE_TITLE": "Employee Self Service (standalone dev)" },
+  "ESS": {
+    "TITLE": "Employee Self Service",
+    "NAV": { "HOME": "Home", "DASHBOARD": "Dashboard", "PROFILE": "Employee Details" },
+    "HOME": {
+      "GREETING": "Hello, {{name}}",
+      "INTRO": "Manage your profile, attendance and leave in one place."
+    },
+    "PROFILE": {
+      "EMPLOYEE_CODE": "Employee code",
+      "DEPARTMENT": "Department",
+      "BRANCH": "Branch",
+      "JOIN_DATE": "Join date"
+    }
+  },
+  "EP": {
+    "GENERAL": {
+      "TITLE": "General Information",
+      "SUBTITLE": "Update your personal and contact information.",
+      "MARITAL_STATUS": "Marital Status",
+      "PHONE_NUMBER": "Phone Number",
+      "PERSONAL_EMAIL": "Personal Email",
+      "EMERGENCY_CONTACT": "Emergency Contact",
+      "CURRENT_ADDRESS": "Current Address",
+      "PERMANENT_ADDRESS": "Permanent Address"
+    },
+    "MARITAL": {
+      "SINGLE": "Single",
+      "MARRIED": "Married",
+      "DIVORCED": "Divorced",
+      "WIDOWED": "Widowed"
+    },
+    "DOC": {
+      "TITLE": "Attach Supporting Document",
+      "SUBTITLE": "Upload any document that supports your personal information.",
+      "DROPZONE": "Click to upload or drag and drop a PDF, JPG, or PNG file",
+      "MAX_SIZE": "(Max size 5 MB)",
+      "ERROR_INVALID": "Only PDF, JPG, or PNG files up to 5 MB are allowed."
+    },
+    "EDU": {
+      "TITLE": "Education",
+      "SUBTITLE": "Add or update your education details.",
+      "ADD": "Add New Degree",
+      "GRADUATED": "Graduated",
+      "DEGREE_CODE": "Short Code (e.g. BBA)",
+      "DEGREE_TITLE": "Degree Title",
+      "MAJOR": "Major",
+      "INSTITUTION": "University / Institution",
+      "GRADUATED_DATE": "Graduation Month & Year"
+    },
+    "FAM": {
+      "TITLE": "Family",
+      "SUBTITLE": "Add or update your family members.",
+      "ADD": "Add Family Member",
+      "FULL_NAME": "Full Name",
+      "RELATIONSHIP": "Relationship",
+      "DOB": "Date of Birth:",
+      "PHONE": "Phone Number"
+    },
+    "REL": {
+      "FATHER": "Father",
+      "MOTHER": "Mother",
+      "SIBLING": "Sibling",
+      "SPOUSE": "Spouse",
+      "CHILD": "Child"
+    },
+    "ACTIONS": {
+      "BACK": "Back to previous",
+      "SAVE_DRAFT": "Save Draft",
+      "REVIEW_SUBMIT": "Review and Submit",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "CONFIRM_SUBMIT": "Confirm & Submit"
+    },
+    "REVIEW": { "TITLE": "Review Profile Submission" },
+    "VALIDATION": {
+      "REQUIRED": "This field is required.",
+      "EMAIL": "Please enter a valid email address."
+    },
+    "FEEDBACK": {
+      "DRAFT_SAVED": "Draft saved successfully.",
+      "SUBMITTED": "Employee details submitted successfully.",
+      "ERROR": "Could not save employee details. Please check your inputs."
+    }
+  }
+}

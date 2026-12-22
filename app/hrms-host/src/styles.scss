@@ -1,0 +1,632 @@
+@use '@angular/material' as mat;
+
+/* HRMSRD Figma Design System Tokens (docs/ui-design-system.md) */
+:root {
+  /* Color — Brand & Surfaces (5) */
+  --hrms-primary: #006837;
+  --hrms-primary-bg-10: rgba(0, 104, 55, 0.1);
+  --hrms-bg-page: #f5f7fa;
+  --hrms-surface-card: #ffffff;
+  --hrms-surface-subtle: #f5f7fa;
+
+  /* Color — Text & Borders (6) */
+  --hrms-text-primary: #0f172a;
+  --hrms-text-secondary: #64748b;
+  --hrms-text-tertiary: #94a3b8;
+  --hrms-text-on-primary: #ffffff;
+  --hrms-border: #e2e8f0;
+  --hrms-border-input-focus: #006837;
+
+  /* Color — Status (12) */
+  --hrms-status-success: #16a34a;
+  --hrms-status-success-bg: rgba(22, 163, 74, 0.1);
+  --hrms-status-warning: #d97706;
+  --hrms-status-warning-bg: rgba(217, 119, 6, 0.1);
+  --hrms-status-alert: #ea580c;
+  --hrms-status-alert-bg: rgba(234, 88, 12, 0.1);
+  --hrms-status-error: #dc2626;
+  --hrms-status-error-bg: rgba(220, 38, 38, 0.1);
+  --hrms-status-info: #2563eb;
+  --hrms-status-info-bg: rgba(37, 99, 235, 0.1);
+  --hrms-status-pending: #6b7280;
+  --hrms-status-pending-bg: rgba(107, 114, 128, 0.1);
+
+  /* Typography — Font Size & Line Height */
+  --hrms-fs-main-title: 32px;
+  --hrms-lh-main-title: 40px;
+  --hrms-fs-heading: 24px;
+  --hrms-lh-heading: 32px;
+  --hrms-fs-subheading: 20px;
+  --hrms-lh-subheading: 28px;
+  --hrms-fs-title-card: 18px;
+  --hrms-lh-title-card: 24px;
+  --hrms-fs-body: 16px;
+  --hrms-lh-body: 24px;
+  --hrms-fs-label: 14px;
+  --hrms-lh-label: 20px;
+  --hrms-fs-caption: 12px;
+  --hrms-lh-caption: 16px;
+
+  /* Spacing & Padding */
+  --hrms-space-xs: 4px;
+  --hrms-space-s: 8px;
+  --hrms-space-md1: 12px;
+  --hrms-space-md2: 16px;
+  --hrms-space-lg: 24px;
+  --hrms-space-xl: 32px;
+  --hrms-space-2xl: 48px;
+
+  --hrms-pad-xs: 4px;
+  --hrms-pad-s: 8px;
+  --hrms-pad-md1: 12px;
+  --hrms-pad-md2: 16px;
+  --hrms-pad-lg: 24px;
+  --hrms-pad-xl: 32px;
+  --hrms-pad-2xl: 48px;
+
+  /* Corner Radius */
+  --hrms-radius-xs: 4px;
+  --hrms-radius-s: 8px;
+  --hrms-radius-md: 12px;
+  --hrms-radius-lg: 16px;
+  --hrms-radius-xl: 24px;
+  --hrms-radius-2xl: 32px;
+  --hrms-radius-full: 999px;
+}
+
+@font-face {
+  font-family: 'Khmer MFE1';
+  src: local('Khmer MFE1');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: mat.$green-palette,
+      typography: Inter,
+      density: 0,
+    )
+  );
+}
+
+/* Map HRMSRD Figma tokens onto Angular Material 3 system tokens */
+html {
+  --mat-sys-primary: var(--hrms-primary);
+  --mat-sys-on-primary: var(--hrms-text-on-primary);
+  --mat-sys-primary-container: var(--hrms-primary-bg-10);
+  --mat-sys-on-primary-container: var(--hrms-primary);
+  --mat-sys-secondary-container: var(--hrms-primary-bg-10);
+  --mat-sys-on-secondary-container: var(--hrms-primary);
+  --mat-sys-background: var(--hrms-bg-page);
+  --mat-sys-surface: var(--hrms-surface-card);
+  --mat-sys-surface-container-low: var(--hrms-surface-card);
+  --mat-sys-surface-container: var(--hrms-surface-card);
+  --mat-sys-on-surface: var(--hrms-text-primary);
+  --mat-sys-on-surface-variant: var(--hrms-text-secondary);
+  --mat-sys-outline-variant: var(--hrms-border);
+  --mat-sys-error: var(--hrms-status-error);
+  --mat-sys-corner-large: var(--hrms-radius-lg);
+  --mat-sys-corner-medium: var(--hrms-radius-md);
+  --mat-sys-corner-small: var(--hrms-radius-s);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Khmer MFE1', 'Noto Sans Khmer', 'Helvetica Neue', sans-serif;
+  background: var(--hrms-bg-page);
+  color: var(--hrms-text-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang='km'] body {
+  font-family: 'Khmer MFE1', 'Noto Sans Khmer', 'Inter', 'Helvetica Neue', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   HRMSRD Figma Design-System Refinements for Angular Material M3 Components
+   ========================================================================== */
+
+/* Language Segmented Pill (ENG / KH) */
+.hrms-lang-pill.mat-button-toggle-group {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--hrms-radius-full);
+  background: var(--hrms-surface-card);
+  padding: 3px;
+  height: 36px;
+  align-items: center;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+
+  .mat-button-toggle {
+    border: 0 !important;
+    border-radius: var(--hrms-radius-full);
+    background: transparent;
+    color: var(--hrms-text-secondary);
+  }
+
+  .mat-button-toggle-label-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 28px !important;
+    padding: 0 10px !important;
+    font-size: var(--hrms-fs-caption);
+    font-weight: 600;
+  }
+
+  .mat-button-toggle-checked {
+    background: var(--hrms-primary-bg-10) !important;
+    color: var(--hrms-primary) !important;
+  }
+}
+
+.hrms-flag {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.1);
+}
+
+/* Left Icon Rail Sidenav */
+.shell-rail.mat-drawer {
+  border-right: 1px solid var(--hrms-border) !important;
+  border-radius: 0 !important;
+  background: var(--hrms-surface-card) !important;
+
+  .mat-drawer-inner-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--hrms-pad-md2) 0;
+    overflow-x: hidden;
+  }
+
+  .mat-mdc-nav-list {
+    width: 100%;
+    padding-top: var(--hrms-space-md2);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mat-mdc-list-item {
+    height: 48px !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    position: relative;
+
+    .mdc-list-item__content {
+      display: none;
+    }
+
+    .mat-mdc-list-item-icon {
+      margin: 0 auto !important;
+      color: var(--hrms-text-secondary);
+    }
+
+    &.mdc-list-item--activated {
+      background: var(--hrms-primary-bg-10) !important;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 6px;
+        bottom: 6px;
+        width: 4px;
+        border-radius: 0 4px 4px 0;
+        background: var(--hrms-primary);
+      }
+
+      .mat-mdc-list-item-icon {
+        color: var(--hrms-primary) !important;
+      }
+    }
+  }
+}
+
+/* Top Green Header Toolbar */
+.shell-header.mat-toolbar {
+  background: var(--hrms-primary) !important;
+  color: var(--hrms-text-on-primary) !important;
+  border-radius: 20px;
+  min-height: 64px;
+  padding: 0 var(--hrms-pad-lg);
+
+  .mat-mdc-icon-button {
+    color: var(--hrms-text-on-primary) !important;
+  }
+
+  .user-trigger.mat-mdc-button {
+    color: var(--hrms-text-on-primary) !important;
+    height: auto;
+    padding: 6px 10px;
+    border-radius: var(--hrms-radius-full);
+
+    .mdc-button__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+}
+
+/* Dashboard Cards */
+.hrms-card.mat-mdc-card {
+  background: var(--hrms-surface-card);
+  border: 1px solid var(--hrms-border);
+  border-radius: var(--hrms-radius-lg);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  padding: 20px;
+
+  .mat-mdc-card-header {
+    padding: 0 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mat-mdc-card-header-text {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mat-mdc-card-title {
+    margin: 0;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    color: var(--hrms-text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mat-mdc-card-content {
+    padding: 0;
+  }
+}
+
+/* News 2x2 Boxy Action Tiles (MatStrokedButton) */
+.hrms-news-tile.mat-mdc-outlined-button {
+  height: auto !important;
+  min-height: 88px;
+  padding: 14px 16px !important;
+  border-radius: var(--hrms-radius-md) !important;
+  border-color: var(--hrms-border) !important;
+  background: var(--hrms-surface-card);
+  justify-content: flex-start !important;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  .mdc-button__label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    color: var(--hrms-text-primary);
+    font-size: var(--hrms-fs-label);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .mat-icon {
+    margin: 0 !important;
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+    color: var(--hrms-text-secondary);
+  }
+
+  &:hover {
+    border-color: var(--hrms-primary) !important;
+    background: rgba(0, 104, 55, 0.04);
+
+    .mat-icon {
+      color: var(--hrms-primary);
+    }
+  }
+}
+
+/* Upcoming Public Holiday Alternating Boxed List */
+.hrms-holiday-list.mat-mdc-list {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .hrms-holiday-row.mat-mdc-list-item {
+    height: auto !important;
+    min-height: 58px;
+    padding: 10px 14px !important;
+    border-radius: var(--hrms-radius-s);
+
+    &.hrms-holiday-row--soft {
+      background: var(--hrms-primary-bg-10);
+      border: 1px solid transparent;
+    }
+
+    &.hrms-holiday-row--outlined {
+      background: var(--hrms-surface-card);
+      border: 1px solid var(--hrms-primary);
+    }
+
+    .mdc-list-item__primary-text {
+      color: var(--hrms-primary) !important;
+      font-size: 13.5px !important;
+      font-weight: 600 !important;
+      line-height: 19px !important;
+    }
+
+    .mdc-list-item__secondary-text {
+      color: var(--hrms-text-primary) !important;
+      font-size: 12.5px !important;
+      line-height: 18px !important;
+      margin-top: 2px;
+    }
+  }
+}
+
+/* Leave and Mission Card List */
+.hrms-leave-list.mat-mdc-list {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .hrms-leave-item.mat-mdc-list-item {
+    height: auto !important;
+    padding: 14px 16px !important;
+    border: 1px solid var(--hrms-border);
+    border-radius: var(--hrms-radius-md);
+    background: var(--hrms-surface-card);
+
+    .mdc-list-item__content {
+      overflow: visible;
+      white-space: normal;
+    }
+  }
+}
+
+/* Compact Centered Paginator matching Figma ← 1 → */
+.hrms-paginator.mat-mdc-paginator {
+  background: transparent !important;
+  margin-top: 12px;
+
+  .mat-mdc-paginator-container {
+    justify-content: center;
+    min-height: 36px;
+    padding: 0;
+  }
+
+  .mat-mdc-paginator-range-label {
+    margin: 0 10px;
+    font-size: var(--hrms-fs-caption);
+    font-weight: 600;
+    color: var(--hrms-text-primary);
+  }
+
+  .mat-mdc-paginator-navigation-next:not([disabled]) {
+    background: var(--hrms-primary);
+    color: var(--hrms-text-on-primary);
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    padding: 3px;
+
+    .mat-mdc-paginator-icon {
+      fill: var(--hrms-text-on-primary);
+    }
+  }
+
+  .mat-mdc-paginator-navigation-previous {
+    background: var(--hrms-surface-subtle);
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    padding: 3px;
+    margin-right: 6px;
+  }
+}
+
+/* Leader Message Tinted Card */
+.hrms-leader-card.mat-mdc-card {
+  background: linear-gradient(145deg, #d7ebe0 0%, #ebf5ef 100%);
+  border-color: rgba(0, 104, 55, 0.16);
+
+  .mat-mdc-card-title {
+    color: var(--hrms-primary);
+  }
+}
+
+/* Calendar Card & Rounded Square Selected Date */
+.hrms-calendar-frame {
+  border: 1px solid var(--hrms-border);
+  border-radius: var(--hrms-radius-md);
+  padding: 4px 8px 8px;
+
+  .mat-calendar-body-selected {
+    background-color: var(--hrms-primary) !important;
+    color: var(--hrms-text-on-primary) !important;
+    border-radius: 8px !important;
+    font-weight: 700;
+  }
+
+  .mat-calendar-body-today:not(.mat-calendar-body-selected) {
+    border-color: var(--hrms-primary) !important;
+    border-radius: 8px !important;
+  }
+}
+
+/* Quick Links 2-Column Compact List */
+.hrms-links-list.mat-mdc-nav-list {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .hrms-link-row.mat-mdc-list-item {
+    height: 34px !important;
+    padding: 0 4px !important;
+    border-radius: var(--hrms-radius-xs);
+  }
+}
+
+/* ==========================================================================
+   Employee Profile (Employee Details) — Figma HRMSRD Material Overrides
+   (Shared in host styles so federated /self-service/profile matches standalone)
+   ========================================================================== */
+.ep-panel.mat-expansion-panel {
+  background: var(--hrms-surface-card) !important;
+  border: 1px solid var(--hrms-border) !important;
+  border-radius: var(--hrms-radius-lg) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+
+  .mat-expansion-panel-header {
+    height: auto !important;
+    min-height: 76px;
+    padding: 18px 24px !important;
+    align-items: center;
+  }
+
+  .mat-expansion-panel-header-title {
+    margin-right: 12px;
+    flex: 1;
+  }
+
+  .mat-expansion-panel-header-description {
+    margin-right: 12px;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .mat-expansion-panel-body {
+    padding: 0 24px 24px !important;
+  }
+}
+
+.ep-add-btn.mat-mdc-outlined-button {
+  border-color: var(--hrms-primary) !important;
+  color: var(--hrms-primary) !important;
+  border-radius: 10px !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.ep-upload-dropzone.mat-mdc-card {
+  border: 1.5px dashed rgba(0, 104, 55, 0.45) !important;
+  background: rgba(0, 104, 55, 0.06) !important;
+  border-radius: var(--hrms-radius-md) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: rgba(0, 104, 55, 0.1) !important;
+    border-color: var(--hrms-primary) !important;
+  }
+}
+
+.ep-item-card.mat-mdc-card {
+  border: 1px solid var(--hrms-border) !important;
+  border-radius: var(--hrms-radius-md) !important;
+  background: var(--hrms-surface-card) !important;
+  box-shadow: none !important;
+  padding: 16px !important;
+}
+
+.ep-icon-edit.mat-mdc-icon-button {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 5px !important;
+  border-radius: 8px !important;
+  background: var(--hrms-primary-bg-10) !important;
+  color: var(--hrms-primary) !important;
+
+  .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.ep-icon-delete.mat-mdc-icon-button {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 5px !important;
+  border-radius: 8px !important;
+  background: var(--hrms-status-error-bg) !important;
+  color: var(--hrms-status-error) !important;
+
+  .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.ep-rel-chip.mat-mdc-chip {
+  --mdc-chip-elevated-container-color: rgba(0, 104, 55, 0.1);
+  --mdc-chip-label-text-color: #006837;
+  --mdc-chip-outline-width: 0;
+  height: 22px !important;
+  border-radius: 999px !important;
+  background: var(--hrms-primary-bg-10) !important;
+
+  .mdc-evolution-chip__text-label {
+    color: var(--hrms-primary) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+  }
+}
+
+.ep-back-btn.mat-mdc-outlined-button {
+  border-color: var(--hrms-border) !important;
+  color: var(--hrms-text-secondary) !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+}
+
+.ep-draft-btn.mat-mdc-outlined-button {
+  background: var(--hrms-primary-bg-10) !important;
+  border-color: transparent !important;
+  color: var(--hrms-primary) !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+  padding: 0 18px !important;
+  font-weight: 600 !important;
+}
+
+.ep-submit-btn.mat-mdc-unelevated-button {
+  background: var(--hrms-primary) !important;
+  color: var(--hrms-text-on-primary) !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+  padding: 0 20px !important;
+  font-weight: 600 !important;
+}
