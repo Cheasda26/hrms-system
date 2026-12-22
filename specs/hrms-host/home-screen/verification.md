@@ -1,8 +1,8 @@
 # Verification — Home Screen
 
-- **Verifier:** verifier-agent · **Date:** 2026-12-16
+- **Verifier:** verifier-agent · **Date:** 2026-12-21
 - **Commit / branch:**
-  - `app/hrms-host`: branch `feat/hs-home-screen` (`28d8155`..`56eb27b`)
+  - `app/hrms-host`: branch `feat/hs-home-screen` (`28d8155`..`2f496d9`)
   - `app/hrms-host-backend`: branch `feat/hs-home-screen` (`4944f96`..`f8c27a9`)
 
 ## Build & test
@@ -39,11 +39,12 @@
 | `T-HS-04` | Yes (`5 / 5` files in commit `96a8579`) | **PASS** |
 | `T-HS-05` | Yes (`9 / 9` files in commit `e1f77a8`) | **PASS** |
 | `T-HS-06` | Yes (`8 / 8` files in commit `56eb27b`) | **PASS** |
+| `T-HS-07` | Yes (`10 / 10` files in commit `2f496d9`) | **PASS** — `ng build` passes; `ng test` passes 20/20; `app.scss` 1193 bytes and `home.page.scss` 819 bytes |
 
 ## Rule checks (AGENTS.md)
-- [x] Standalone components + NgRx used (`authFeature` + `homeDashboardFeature`; zero new `NgModule`s; zero ad-hoc state in services)
+- [x] Standalone components + NgRx used (`authFeature` + `homeDashboardFeature`; zero new `NgModule`s; zero ad-hoc state in services; Angular Material components + M3 `--mat-sys-*` tokens)
 - [x] i18n keys present in every language file (`en.json`: 57 keys, `km.json`: 57 keys — 100% key parity)
-- [x] Only listed files changed (`54 / 54` files across `T-HS-01`..`T-HS-06`)
+- [x] Only listed files changed (`64 / 64` files across `T-HS-01`..`T-HS-07`)
 - [x] MF shared libs still `singleton: true` and `./AuthService` exposure preserved in `webpack.config.js`
 
 **Overall:** **PASS** (Ready for PR review)

@@ -25,8 +25,8 @@ Allows authenticated ARDB employees (and HR users) to view and update personal p
 |----|-----------------------------|
 | AC-EP-01 | WHEN an authenticated user navigates to `/self-service/profile` (or clicks the Profile tab in `EssLayoutComponent`), THE SYSTEM SHALL dispatch an NgRx load action calling `GET /v1/employees/me/profile` on `hrms-ess-backend` and populate the General Information form, Education list, and Family list. |
 | AC-EP-02 | WHEN `hrms-ess-backend` runs its Flyway migrations, THE SYSTEM SHALL seed sample employee profile, education, and family records for the seeded demo accounts (`emp-0001` `sok.dara` and `hr-0001` `chan.bopha`). |
-| AC-EP-03 | IF `personalEmail` is not a valid email format or required General Information fields (`maritalStatus`, `phoneNumber`, `currentAddress`, `permanentAddress`) are invalid when submitting, THEN THE SYSTEM SHALL block submission and show translated validation errors. |
-| AC-EP-04 | WHEN the user selects or drops a file into the **Attach Supporting Document** dropzone, THE SYSTEM SHALL accept `PDF`, `JPG`, or `PNG` files up to `5 MB` and display the selected file name/size. |
+| AC-EP-03 | IF `personalEmail` is not a valid email format or required General Information fields (`maritalStatus`, `phoneNumber`, `currentAddress`, `permanentAddress`) are invalid when submitting, THEN THE SYSTEM SHALL block submission and show translated validation errors inside Angular Material `<mat-error>` elements. |
+| AC-EP-04 | WHEN the user selects or drops a file into the **Attach Supporting Document** upload area (using `MatButton` / CDK drag-or-file trigger + `MatChip` / `MatListItem` attachment summary and `MatProgressBar`), THE SYSTEM SHALL accept `PDF`, `JPG`, or `PNG` files up to `5 MB` and display the selected file name/size. |
 | AC-EP-05 | IF the user selects or drops a file with an unsupported type (not `PDF`/`JPG`/`PNG`) or size greater than `5 MB`, THEN THE SYSTEM SHALL reject the file and display a translated error message styled with `--hrms-status-error` (`#DC2626`). |
 
 ### US-EP-02 — Manage Education history
@@ -34,27 +34,27 @@ Allows authenticated ARDB employees (and HR users) to view and update personal p
 
 | ID | Acceptance criterion (EARS) |
 |----|-----------------------------|
-| AC-EP-06 | WHEN the profile loads, THE SYSTEM SHALL display each education record in the **Education** card with its circular `#006837` abbreviation badge (e.g. `BBA`), degree title, major, institution name, and graduation month/year. |
-| AC-EP-07 | WHEN the user clicks `+ Add New Degree` and submits a valid degree dialog/form (`degreeCode`, `degreeTitle`, `major`, `institution`, `graduatedMonthYear`), THE SYSTEM SHALL add the new degree entry to the NgRx profile state and render it in the Education list. |
-| AC-EP-08 | WHEN the user clicks the Edit or Delete button on an existing degree card, THE SYSTEM SHALL update the edited degree fields or remove the degree entry from the Education list in NgRx state. |
+| AC-EP-06 | WHEN the profile loads, THE SYSTEM SHALL display each education record inside the collapsible **Education** `MatExpansionPanel` using `MatCard` / `MatList` with a `mat-card-avatar` / `MatChip` abbreviation badge (e.g. `BBA`), degree title, major, institution name, and graduation month/year. |
+| AC-EP-07 | WHEN the user clicks `+ Add New Degree` (`button[mat-stroked-button]`) and submits a valid `MatDialog` form (`degreeCode`, `degreeTitle`, `major`, `institution`, `graduatedMonthYear`), THE SYSTEM SHALL add the new degree entry to the NgRx profile state and render it in the Education list. |
+| AC-EP-08 | WHEN the user clicks the Edit or Delete `button[mat-icon-button]` on an existing degree item, THE SYSTEM SHALL update the edited degree via `MatDialog` or remove the degree entry from the Education list in NgRx state. |
 
 ### US-EP-03 — Manage Family members
 **As an** Employee, **I want** to add, edit, and delete family member records, **so that** my dependents and emergency family contacts are recorded accurately.
 
 | ID | Acceptance criterion (EARS) |
 |----|-----------------------------|
-| AC-EP-09 | WHEN the profile loads, THE SYSTEM SHALL display each family member in the **Family** card with a circular initials avatar, full name, translated relationship badge (`Father`, `Mother`, `Sibling`, `Spouse`, `Child`), formatted Date of Birth, and phone number. |
-| AC-EP-10 | WHEN the user clicks `+ Add Family Member` and submits a valid family member dialog/form (`fullName`, `relationship`, `dateOfBirth`, `phoneNumber`), THE SYSTEM SHALL add the family member to the NgRx profile state and render it in the Family list. |
-| AC-EP-11 | WHEN the user clicks the Edit or Delete button on an existing family member card, THE SYSTEM SHALL update the edited family member or remove it from the Family list in NgRx state. |
+| AC-EP-09 | WHEN the profile loads, THE SYSTEM SHALL display each family member inside the collapsible **Family** `MatExpansionPanel` using `MatCard` / `MatList` with a `mat-card-avatar` initials avatar, full name, translated `MatChip` relationship badge (`Father`, `Mother`, `Sibling`, `Spouse`, `Child`), formatted Date of Birth, and phone number. |
+| AC-EP-10 | WHEN the user clicks `+ Add Family Member` (`button[mat-stroked-button]`) and submits a valid `MatDialog` form (`fullName`, `relationship` `MatSelect`, `dateOfBirth` `MatDatepicker`, `phoneNumber`), THE SYSTEM SHALL add the family member to the NgRx profile state and render it in the Family list. |
+| AC-EP-11 | WHEN the user clicks the Edit or Delete `button[mat-icon-button]` on an existing family member item, THE SYSTEM SHALL update the edited family member via `MatDialog` or remove it from the Family list in NgRx state. |
 
 ### US-EP-04 — Save Draft, Review & Submit, and navigate back
 **As an** Employee, **I want** to save my changes as a draft or review and submit my completed profile, **so that** I don't lose work in progress before final submission.
 
 | ID | Acceptance criterion (EARS) |
 |----|-----------------------------|
-| AC-EP-12 | WHEN the user clicks `Save Draft`, THE SYSTEM SHALL send `PUT /v1/employees/me/profile` with `status: "DRAFT"` (including General Information, Education list, Family list, and supporting document metadata) and display a translated draft-saved confirmation toast/banner. |
-| AC-EP-13 | WHEN the user clicks `Review and Submit` with a valid form and confirms in the review dialog, THE SYSTEM SHALL send `PUT /v1/employees/me/profile` with `status: "SUBMITTED"` and display a translated submission-success confirmation. |
-| AC-EP-14 | WHEN the user clicks `Back to previous`, THE SYSTEM SHALL navigate back to `/self-service/home`. |
+| AC-EP-12 | WHEN the user clicks `Save Draft` (`button[mat-stroked-button]`), THE SYSTEM SHALL send `PUT /v1/employees/me/profile` with `status: "DRAFT"` (including General Information, Education list, Family list, and supporting document metadata) and display a translated draft-saved notification via `MatSnackBar`. |
+| AC-EP-13 | WHEN the user clicks `Review and Submit` (`button[mat-flat-button]`) with a valid form and confirms in the `MatDialog` review modal, THE SYSTEM SHALL send `PUT /v1/employees/me/profile` with `status: "SUBMITTED"` and display a translated submission-success notification via `MatSnackBar`. |
+| AC-EP-14 | WHEN the user clicks `Back to previous` (`button[mat-stroked-button]`), THE SYSTEM SHALL navigate back to `/self-service/home`. |
 
 ## 4. Data
 | Entity / field | Type | Required | Rules / validation |
@@ -74,10 +74,10 @@ Allows authenticated ARDB employees (and HR users) to view and update personal p
 | `FamilyMemberEntry` (`id?`, `fullName`, `initials`, `relationship`, `dateOfBirth`, `phoneNumber`) | Child collection (`employee_family_members`) | Yes (when adding) | `relationship` in `'FATHER' \| 'MOTHER' \| 'SIBLING' \| 'SPOUSE' \| 'CHILD'`, ISO `dateOfBirth` |
 
 ## 5. Non-functional
-- **Design System (`docs/ui-design-system.md`):** Must apply the `HRMSRD` Figma tokens (`#006837` primary green buttons, badges, upload icon & focus borders; `#F5F7FA` page background; `#FFFFFF` `16px`-radius cards; `#DC2626` `10%` delete button tint; `#006837` `10%` edit button & `Save Draft` tint).
+- **Angular Material-First UI (`AGENTS.md` Rule 2 & `docs/ui-design-system.md` Section 5):** Must build the screen with Angular 20 standalone components and Angular Material components — specifically `MatAccordion` + `MatExpansionPanel` for the 3 collapsible sections (**General Information**, **Education**, **Family**), `MatFormField` (`appearance="outline"`, `matPrefix` `+855`, `mat-error`), `MatInput`, `MatSelect`, `MatDatepicker` (`provideNativeDateAdapter()`), `MatCard` / `MatList`, `MatChipSet` / `MatChip`, `MatButton` / `MatIconButton` (`mat-flat-button`, `mat-stroked-button`, `mat-icon-button`), `MatDialog`, `MatProgressBar`, and `MatSnackBar`. Do not recreate cards, buttons, inputs, chips, or modals with raw HTML and custom SCSS.
+- **Material 3 Theme & Minimal SCSS:** Map the `HRMSRD` Figma tokens (`#006837` primary, `#F5F7FA` background, `#FFFFFF` surface, `#E2E8F0` outline, `#DC2626` error, `16px` card radius) to `--mat-sys-*` CSS variables in `src/styles.scss`. Component `.scss` files must contain **layout grid/flex spacing only** (`< 1.5 kB`).
 - **State management:** Profile data, Education entries, Family entries, saving/loading status, and errors must be managed in **NgRx** (`AGENTS.md` Rule 2).
 - **i18n:** All labels, relationship badges, marital statuses, dialog titles, buttons, and validation errors must exist in both `app/employee-self-service-app/public/assets/i18n/en.json` and `km.json`.
-- **Standalone & Material:** Use Angular 20 standalone components and Angular Material (`MatFormField`, `MatSelect`, `MatInput`, `MatDialog`, `MatExpansion` or collapsible card header, `MatSnackBar`).
 
 ## 6. Out of scope
 - HR side-by-side approval queue for submitted profile edits (can be added as a separate HR profile-approval ticket if needed).
