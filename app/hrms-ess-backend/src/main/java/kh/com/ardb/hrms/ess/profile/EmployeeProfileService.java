@@ -3,6 +3,7 @@ package kh.com.ardb.hrms.ess.profile;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -36,9 +37,32 @@ public class EmployeeProfileService {
         return toResponse(findOrThrow(employeeId));
     }
 
+    @Transactional(readOnly = true)
+    public Optional<EmployeeProfileResponse> findProfile(String employeeId) {
+        return repository.findById(employeeId).map(EmployeeProfileService::toResponse);
+    }
+
+    @Transactional
+    public EmployeeProfileResponse upsertProfile(String employeeId, SaveEmployeeProfileRequest req) {
+        EmployeeProfile profile = repository.findById(employeeId)
+                .orElseGet(() -> new EmployeeProfile(employeeId));
+        return applyAndSave(profile, req);
+    }
+
+    @Transactional
+    public void deleteProfileIfPresent(String employeeId) {
+        if (repository.existsById(employeeId)) {
+            repository.deleteById(employeeId);
+        }
+    }
+
     @Transactional
     public EmployeeProfileResponse saveProfile(String employeeId, SaveEmployeeProfileRequest req) {
         EmployeeProfile profile = findOrThrow(employeeId);
+        return applyAndSave(profile, req);
+    }
+
+    private EmployeeProfileResponse applyAndSave(EmployeeProfile profile, SaveEmployeeProfileRequest req) {
         profile.setMaritalStatus(req.maritalStatus());
         profile.setPhoneCountryCode(req.phoneCountryCode());
         profile.setPhoneNumber(req.phoneNumber());

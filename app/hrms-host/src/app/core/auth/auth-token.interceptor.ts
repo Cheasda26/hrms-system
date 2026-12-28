@@ -7,7 +7,7 @@ export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const token = auth.accessToken();
 
-  if (!token || req.headers.has('Authorization')) {
+  if (!token || req.headers.has('Authorization') || req.url.includes('/assets/')) {
     return next(req);
   }
 

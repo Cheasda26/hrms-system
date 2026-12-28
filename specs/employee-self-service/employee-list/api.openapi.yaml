@@ -1,0 +1,723 @@
+openapi: 3.0.3
+info:
+  title: ARDB HRMS ESS — Employee Management API
+  version: 0.1.0
+  description: >
+    HR directory contract between employee-self-service-app and hrms-ess-backend for
+    searching, filtering, paginating, and managing employee job and profile details.
+    Endpoint paths and data schemas are unchanged by the tabbed UI redesign.
+    Status: Approved. Do not change without updating design.md and re-approval.
+servers:
+  - url: http://localhost:8082/api
+    description: Local development (hrms-ess-backend)
+  - url: https://training-dev.ardb.com.kh/api
+    description: Dev
+  - url: https://training-sta.ardb.com.kh/api
+    description: Staging
+  - url: https://staging.ardb.com.kh:8443/hrms-api-dev
+    description: Default / Production
+security:
+  - bearerAuth: []
+paths:
+  /v1/employees:
+    get:
+      operationId: listEmployees
+      tags:
+        - EmployeeDirectory
+      summary: List employees with case-insensitive name/code search, department/branch filters, and pagination
+      description: >
+        Requires a valid JWT with the HR role. No dev fallback applies in any profile.
+        Results are always sorted by employeeCode ascending.
+      x-acceptance-criteria:
+        - AC-EL-01
+        - AC-EL-02
+        - AC-EL-03
+        - AC-EL-05
+        - AC-EL-06
+        - AC-EL-07
+        - AC-EL-08
+        - AC-EL-20
+        - AC-EL-21
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: Case-insensitive substring matched against fullName or employeeCode
+          schema:
+            type: string
+            default: ''
+        - name: department
+          in: query
+          required: false
+          description: Exact department filter (empty or omitted returns all departments)
+          schema:
+            type: string
+            default: ''
+        - name: branch
+          in: query
+          required: false
+          description: Exact branch filter (empty or omitted returns all branches)
+          schema:
+            type: string
+            default: ''
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page index (must be >= 0)
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          description: Page size (must be between 1 and 50 inclusive)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: Paginated employee directory slice sorted by employeeCode ascending
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeePageResponse'
+        '400':
+          description: Invalid pagination parameter (page < 0, size < 1, or size > 50)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: BAD_REQUEST
+                message: 'size must be between 1 and 50'
+        '401':
+          description: Missing, malformed, or expired bearer token (no dev fallback)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHORIZED
+                message: Valid bearer token is required
+        '403':
+          description: Authenticated user lacks the HR role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: HR role is required
+    post:
+      operationId: createEmployee
+      tags:
+        - EmployeeDirectory
+      summary: Create a new employee job record (HR only)
+      x-acceptance-criteria:
+        - AC-EL-20
+        - AC-EL-21
+        - AC-EL-24
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveEmployeeJobRequest'
+      responses:
+        '201':
+          description: Employee created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDetailResponse'
+        '400':
+          description: Validation error or duplicate code/workEmail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden (requires HR role)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/employees/filters:
+    get:
+      operationId: getEmployeeFilters
+      tags:
+        - EmployeeDirectory
+      summary: Get distinct sorted department and branch filter options from employee records
+      description: >
+        Requires a valid JWT with the HR role. No dev fallback applies in any profile.
+      x-acceptance-criteria:
+        - AC-EL-11
+        - AC-EL-20
+        - AC-EL-21
+      responses:
+        '200':
+          description: Distinct sorted departments and branches present in the employees table
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeFiltersResponse'
+        '401':
+          description: Missing, malformed, or expired bearer token (no dev fallback)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Authenticated user lacks the HR role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/employees/{employeeId}:
+    get:
+      operationId: getEmployeeDetail
+      tags:
+        - EmployeeDirectory
+      summary: Get read-only job details and optional personal profile for one employee
+      description: >
+        Requires a valid JWT with the HR role. No dev fallback applies in any profile.
+        Returns 200 with profile: null when the employee exists in employees but has no row
+        in employee_profiles. Returns 404 only when employeeId does not exist in employees.
+      x-acceptance-criteria:
+        - AC-EL-12
+        - AC-EL-13
+        - AC-EL-14
+        - AC-EL-15
+        - AC-EL-16
+        - AC-EL-17
+        - AC-EL-20
+        - AC-EL-21
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          description: Unique employee identifier (e.g. emp-0001)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Employee job details and optional profile loaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDetailResponse'
+        '401':
+          description: Missing, malformed, or expired bearer token (no dev fallback)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Authenticated user lacks the HR role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Employee ID does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Employee not found for id emp-9999
+    put:
+      operationId: updateEmployee
+      tags:
+        - EmployeeDirectory
+      summary: Update an employee's job details (HR only)
+      x-acceptance-criteria:
+        - AC-EL-20
+        - AC-EL-21
+        - AC-EL-25
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveEmployeeJobRequest'
+      responses:
+        '200':
+          description: Employee updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDetailResponse'
+        '400':
+          description: Validation error or duplicate code/workEmail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden (requires HR role)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteEmployee
+      tags:
+        - EmployeeDirectory
+      summary: Delete an employee and any associated profile (HR only)
+      x-acceptance-criteria:
+        - AC-EL-20
+        - AC-EL-21
+        - AC-EL-26
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Employee deleted
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden (requires HR role)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/employees/{employeeId}/profile:
+    put:
+      operationId: upsertEmployeeProfile
+      tags:
+        - EmployeeDirectory
+      summary: Create or update an employee's personal, education, and family profile (HR only)
+      x-acceptance-criteria:
+        - AC-EL-20
+        - AC-EL-21
+        - AC-EL-27
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../employee-profile/api.openapi.yaml#/components/schemas/SaveEmployeeProfileRequest'
+      responses:
+        '200':
+          description: Employee profile created or updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDetailResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden (requires HR role)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    SaveEmployeeJobRequest:
+      type: object
+      required:
+        - employeeCode
+        - fullName
+        - position
+        - department
+        - branch
+        - workEmail
+        - joinDate
+      properties:
+        employeeCode:
+          type: string
+          maxLength: 20
+          example: ARDB-0017
+        fullName:
+          type: string
+          maxLength: 150
+          example: Chea Sopheak
+        position:
+          type: string
+          maxLength: 100
+          example: Credit Officer
+        department:
+          type: string
+          maxLength: 100
+          example: Credit
+        branch:
+          type: string
+          maxLength: 100
+          example: Phnom Penh Head Office
+        workEmail:
+          type: string
+          format: email
+          maxLength: 150
+          example: chea.sopheak@ardb.com.kh
+        joinDate:
+          type: string
+          format: date
+          example: '2024-01-15'
+
+    EmployeeSummaryDto:
+      type: object
+      required:
+        - employeeId
+        - employeeCode
+        - fullName
+        - position
+        - department
+        - branch
+      properties:
+        employeeId:
+          type: string
+          example: emp-0001
+        employeeCode:
+          type: string
+          example: ARDB-0001
+        fullName:
+          type: string
+          example: Sok Dara
+        position:
+          type: string
+          example: Loan Officer
+        department:
+          type: string
+          example: Credit
+        branch:
+          type: string
+          example: Phnom Penh Head Office
+
+    EmployeePageResponse:
+      type: object
+      required:
+        - items
+        - page
+        - size
+        - totalElements
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmployeeSummaryDto'
+        page:
+          type: integer
+          minimum: 0
+          example: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          example: 10
+        totalElements:
+          type: integer
+          format: int64
+          minimum: 0
+          example: 16
+        totalPages:
+          type: integer
+          minimum: 0
+          example: 2
+
+    EmployeeFiltersResponse:
+      type: object
+      required:
+        - departments
+        - branches
+      properties:
+        departments:
+          type: array
+          items:
+            type: string
+          example:
+            - Credit
+            - Finance
+            - Human Resources
+            - Information Technology
+            - Risk Management
+        branches:
+          type: array
+          items:
+            type: string
+          example:
+            - Battambang Branch
+            - Phnom Penh Head Office
+            - Siem Reap Branch
+
+    EmployeeDetailResponse:
+      type: object
+      required:
+        - employeeId
+        - employeeCode
+        - fullName
+        - position
+        - department
+        - branch
+        - workEmail
+        - joinDate
+      properties:
+        employeeId:
+          type: string
+          example: emp-0001
+        employeeCode:
+          type: string
+          example: ARDB-0001
+        fullName:
+          type: string
+          example: Sok Dara
+        position:
+          type: string
+          example: Loan Officer
+        department:
+          type: string
+          example: Credit
+        branch:
+          type: string
+          example: Phnom Penh Head Office
+        workEmail:
+          type: string
+          format: email
+          example: sok.dara@ardb.com.kh
+        joinDate:
+          type: string
+          format: date
+          example: '2021-03-15'
+        profile:
+          $ref: '#/components/schemas/EmployeeProfileResponse'
+          nullable: true
+
+    MaritalStatus:
+      type: string
+      enum:
+        - SINGLE
+        - MARRIED
+        - DIVORCED
+        - WIDOWED
+
+    ProfileStatus:
+      type: string
+      enum:
+        - DRAFT
+        - SUBMITTED
+
+    FamilyRelationship:
+      type: string
+      enum:
+        - FATHER
+        - MOTHER
+        - SIBLING
+        - SPOUSE
+        - CHILD
+
+    SupportingDocumentDto:
+      type: object
+      required:
+        - fileName
+        - contentType
+        - sizeBytes
+      properties:
+        fileName:
+          type: string
+          example: national-id.pdf
+        contentType:
+          type: string
+          example: application/pdf
+        sizeBytes:
+          type: integer
+          format: int64
+          example: 412800
+
+    EducationEntryDto:
+      type: object
+      required:
+        - degreeCode
+        - degreeTitle
+        - major
+        - institution
+        - graduatedMonthYear
+      properties:
+        id:
+          type: string
+          nullable: true
+          example: edu-0001
+        degreeCode:
+          type: string
+          example: BBA
+        degreeTitle:
+          type: string
+          example: "Bachelor's Degree"
+        major:
+          type: string
+          example: Business Administration
+        institution:
+          type: string
+          example: ABC National University
+        graduatedMonthYear:
+          type: string
+          example: May 2018
+
+    FamilyMemberEntryDto:
+      type: object
+      required:
+        - fullName
+        - relationship
+        - dateOfBirth
+        - phoneNumber
+      properties:
+        id:
+          type: string
+          nullable: true
+          example: fam-0001
+        fullName:
+          type: string
+          example: Sok Visal
+        initials:
+          type: string
+          example: SV
+        relationship:
+          $ref: '#/components/schemas/FamilyRelationship'
+        dateOfBirth:
+          type: string
+          format: date
+          example: '1987-07-12'
+        phoneNumber:
+          type: string
+          example: '+855 12 436 5798'
+
+    EmployeeProfileResponse:
+      type: object
+      nullable: true
+      required:
+        - employeeId
+        - maritalStatus
+        - phoneCountryCode
+        - phoneNumber
+        - personalEmail
+        - emergencyCountryCode
+        - emergencyPhone
+        - currentAddress
+        - permanentAddress
+        - status
+        - educations
+        - familyMembers
+      properties:
+        employeeId:
+          type: string
+          example: emp-0001
+        maritalStatus:
+          $ref: '#/components/schemas/MaritalStatus'
+        phoneCountryCode:
+          type: string
+          example: '+855'
+        phoneNumber:
+          type: string
+          example: '12 345 678'
+        personalEmail:
+          type: string
+          format: email
+          example: Nita123@gmail.com
+        emergencyCountryCode:
+          type: string
+          example: '+855'
+        emergencyPhone:
+          type: string
+          example: '12 345 678'
+        currentAddress:
+          type: string
+        permanentAddress:
+          type: string
+        supportingDocument:
+          $ref: '#/components/schemas/SupportingDocumentDto'
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ProfileStatus'
+        educations:
+          type: array
+          items:
+            $ref: '#/components/schemas/EducationEntryDto'
+        familyMembers:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyMemberEntryDto'
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string

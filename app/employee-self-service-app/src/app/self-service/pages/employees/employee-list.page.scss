@@ -1,0 +1,123 @@
+.el-surface {
+  border-radius: var(--hrms-radius-lg);
+  padding: var(--hrms-pad-lg);
+}
+
+.el-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hrms-space-md2);
+  flex-wrap: wrap;
+  margin-bottom: var(--hrms-space-md2);
+}
+
+.el-title {
+  margin: 0;
+  font-size: var(--hrms-fs-title-card);
+  font-weight: 600;
+}
+
+.el-subtitle {
+  margin: 2px 0 0;
+  font-size: var(--hrms-fs-caption);
+  color: var(--hrms-text-secondary);
+}
+
+.el-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) minmax(160px, 1fr) minmax(160px, 1fr) auto;
+  gap: var(--hrms-space-md1);
+  align-items: start;
+}
+
+.el-clear-btn {
+  height: 56px;
+}
+
+.el-error-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hrms-space-md1);
+  padding: var(--hrms-pad-md1);
+  margin: var(--hrms-space-s) 0;
+  border-radius: var(--hrms-radius-s);
+  background: var(--hrms-status-error-bg);
+  color: var(--hrms-status-error);
+}
+
+.el-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--hrms-border);
+  border-radius: var(--hrms-radius-md);
+}
+
+.el-table-scroll table {
+  width: 100%;
+  min-width: 720px;
+  background: var(--hrms-surface-card);
+}
+
+.el-table-scroll .mat-mdc-header-row {
+  background: var(--hrms-surface-subtle);
+}
+
+.el-table-scroll .mat-mdc-header-cell {
+  color: var(--hrms-primary);
+  font-size: var(--hrms-fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.el-table-scroll .mat-mdc-cell,
+.el-table-scroll .mat-mdc-header-cell {
+  padding: 0 var(--hrms-pad-md2);
+}
+
+.el-table-scroll .mat-mdc-row:not(:last-child) .mat-mdc-cell {
+  border-bottom-color: var(--hrms-border);
+}
+
+.el-code-cell {
+  font-weight: 600;
+  color: var(--hrms-primary);
+}
+
+.el-name-cell {
+  font-weight: 500;
+}
+
+.el-actions-col {
+  width: 64px;
+  text-align: right;
+}
+
+.el-clickable-row {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--hrms-primary-bg-10);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hrms-primary);
+    outline-offset: -2px;
+  }
+}
+
+.el-empty {
+  text-align: center;
+  padding: var(--hrms-pad-lg);
+  color: var(--hrms-text-secondary);
+}
+
+@media (max-width: 900px) {
+  .el-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .el-clear-btn {
+    height: 40px;
+  }
+}

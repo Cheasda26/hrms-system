@@ -4,9 +4,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.Map;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import kh.com.ardb.hrms.ess.common.ForbiddenException;
 import kh.com.ardb.hrms.ess.common.UnauthorizedException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -41,6 +43,30 @@ public class JwtEmployeeResolver {
         if (!authorizationHeader.startsWith(BEARER_PREFIX)) {
             throw unauthorized();
         }
+        Map<String, Object> payload = verifyAndDecodePayload(authorizationHeader);
+        return (String) payload.get("sub");
+    }
+
+    /**
+     * Strict HR-only token check for Employee Directory endpoints (AC-EL-20, AC-EL-21).
+     * Never uses devFallbackEmployeeId in any Spring profile.
+     */
+    public String requireHrRole(String authorizationHeader) {
+        if (authorizationHeader == null || authorizationHeader.isBlank()
+                || !authorizationHeader.startsWith(BEARER_PREFIX)) {
+            throw unauthorized();
+        }
+        Map<String, Object> payload = verifyAndDecodePayload(authorizationHeader);
+        Object rolesObj = payload.get("roles");
+        boolean isHr = rolesObj instanceof Collection<?> roles
+                && roles.stream().anyMatch(r -> "HR".equals(r));
+        if (!isHr) {
+            throw new ForbiddenException("FORBIDDEN", "HR role is required");
+        }
+        return (String) payload.get("sub");
+    }
+
+    private Map<String, Object> verifyAndDecodePayload(String authorizationHeader) {
         String token = authorizationHeader.substring(BEARER_PREFIX.length()).trim();
         String[] parts = token.split("\\.");
         if (parts.length != 3 || parts[0].isEmpty() || parts[1].isEmpty() || parts[2].isEmpty()) {
@@ -76,7 +102,7 @@ public class JwtEmployeeResolver {
             if (expNum.longValue() <= Instant.now().getEpochSecond()) {
                 throw unauthorized();
             }
-            return sub;
+            return payload;
         } catch (UnauthorizedException ex) {
             throw ex;
         } catch (Exception ex) {

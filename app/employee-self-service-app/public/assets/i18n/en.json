@@ -2,7 +2,7 @@
   "APP": { "STANDALONE_TITLE": "Employee Self Service (standalone dev)" },
   "ESS": {
     "TITLE": "Employee Self Service",
-    "NAV": { "HOME": "Home", "DASHBOARD": "Dashboard", "PROFILE": "Employee Details" },
+    "NAV": { "HOME": "Home", "DASHBOARD": "Dashboard", "PROFILE": "My Profile", "EMPLOYEES": "Employees" },
     "HOME": {
       "GREETING": "Hello, {{name}}",
       "INTRO": "Manage your profile, attendance and leave in one place."
@@ -82,6 +82,77 @@
       "DRAFT_SAVED": "Draft saved successfully.",
       "SUBMITTED": "Employee details submitted successfully.",
       "ERROR": "Could not save employee details. Please check your inputs."
+    },
+    "MENU": {
+      "ACTIONS": "Actions",
+      "EDIT_GENERAL": "Edit General Info",
+      "DONE_EDITING": "Done Editing",
+      "UPLOAD_DOC": "Upload Document",
+      "EDIT": "Edit",
+      "DELETE": "Delete"
+    }
+  },
+  "EL": {
+    "LIST": {
+      "TITLE": "Employee Directory",
+      "SUBTITLE": "Search, filter, and view ARDB employee records.",
+      "SEARCH_LABEL": "Search by name or code",
+      "SEARCH_PLACEHOLDER": "e.g. Sok Dara or ARDB-0001",
+      "DEPARTMENT": "Department",
+      "ALL_DEPARTMENTS": "All Departments",
+      "BRANCH": "Branch",
+      "ALL_BRANCHES": "All Branches",
+      "CLEAR": "Clear",
+      "RETRY": "Retry",
+      "EMPTY": "No employees found.",
+      "ERROR": "Unable to load employees right now."
+    },
+    "COL": {
+      "CODE": "Employee Code",
+      "FULL_NAME": "Full Name",
+      "POSITION": "Position",
+      "DEPARTMENT": "Department",
+      "BRANCH": "Branch"
+    },
+    "DETAIL": {
+      "BACK": "Back to Employee List",
+      "JOB_TITLE": "Job Information",
+      "WORK_EMAIL": "Work Email",
+      "PROFILE_STATUS": "Profile Status",
+      "SUPPORTING_DOC": "Supporting Document",
+      "NO_DOCUMENT": "No document attached",
+      "NO_EDUCATION": "No education records.",
+      "NO_FAMILY": "No family members recorded.",
+      "NO_PROFILE": "No profile details yet.",
+      "NOT_FOUND": "Employee not found.",
+      "ERROR": "Unable to load employee details."
+    },
+    "ACTIONS": {
+      "ADD_EMPLOYEE": "Add Employee",
+      "MENU": "Actions",
+      "VIEW": "View",
+      "EDIT": "Edit",
+      "EDIT_JOB": "Edit Job Info",
+      "EDIT_PROFILE": "Edit Profile",
+      "ADD_PROFILE": "Add Profile",
+      "DELETE": "Delete Employee"
+    },
+    "DIALOG": {
+      "ADD_TITLE": "Add New Employee",
+      "EDIT_TITLE": "Edit Employee Job Info",
+      "DELETE_TITLE": "Delete Employee",
+      "DELETE_CONFIRM": "Are you sure you want to delete {{name}} ({{code}})?"
+    },
+    "FEEDBACK": {
+      "CREATED": "Employee created successfully.",
+      "UPDATED": "Employee updated successfully.",
+      "DELETED": "Employee deleted successfully.",
+      "PROFILE_SAVED": "Employee profile saved successfully.",
+      "SAVE_ERROR": "Unable to save changes. Please check for duplicate code/email or invalid inputs."
+    },
+    "STATUS": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted"
     }
   }
 }

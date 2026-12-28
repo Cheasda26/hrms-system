@@ -70,6 +70,10 @@ public class EmployeeProfile {
 
     protected EmployeeProfile() {}
 
+    public EmployeeProfile(String employeeId) {
+        this.employeeId = employeeId;
+    }
+
     public String getEmployeeId() {
         return employeeId;
     }

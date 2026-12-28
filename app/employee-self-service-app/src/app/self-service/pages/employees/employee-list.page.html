@@ -1,0 +1,188 @@
+<mat-card appearance="outlined" class="el-surface">
+  <div class="el-header-bar">
+    <div>
+      <h2 class="el-title">{{ 'EL.LIST.TITLE' | translate }}</h2>
+      <p class="el-subtitle">{{ 'EL.LIST.SUBTITLE' | translate }}</p>
+    </div>
+    <button
+      mat-flat-button
+      type="button"
+      class="ep-submit-btn"
+      (click)="openCreateEmployee()"
+      data-testid="add-employee-btn"
+    >
+      <mat-icon>person_add</mat-icon>
+      {{ 'EL.ACTIONS.ADD_EMPLOYEE' | translate }}
+    </button>
+  </div>
+
+  <mat-card-content>
+    <div class="el-filters">
+      <mat-form-field appearance="outline" class="el-search-field">
+        <mat-label>{{ 'EL.LIST.SEARCH_LABEL' | translate }}</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input
+          matInput
+          type="search"
+          [value]="search()"
+          [placeholder]="'EL.LIST.SEARCH_PLACEHOLDER' | translate"
+          (input)="onSearchInput($event)"
+          data-testid="employee-search-input"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'EL.LIST.DEPARTMENT' | translate }}</mat-label>
+        <mat-select
+          [value]="department()"
+          (selectionChange)="onDepartmentChange($event.value)"
+          data-testid="department-filter"
+        >
+          <mat-option value="">{{ 'EL.LIST.ALL_DEPARTMENTS' | translate }}</mat-option>
+          @for (dept of departments(); track dept) {
+            <mat-option [value]="dept">{{ dept }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'EL.LIST.BRANCH' | translate }}</mat-label>
+        <mat-select
+          [value]="branch()"
+          (selectionChange)="onBranchChange($event.value)"
+          data-testid="branch-filter"
+        >
+          <mat-option value="">{{ 'EL.LIST.ALL_BRANCHES' | translate }}</mat-option>
+          @for (br of branches(); track br) {
+            <mat-option [value]="br">{{ br }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button
+        mat-stroked-button
+        type="button"
+        class="el-clear-btn"
+        (click)="clearFilters()"
+        data-testid="clear-filters-btn"
+      >
+        <mat-icon>filter_alt_off</mat-icon>
+        {{ 'EL.LIST.CLEAR' | translate }}
+      </button>
+    </div>
+
+    @if (listLoading()) {
+      <mat-progress-bar mode="indeterminate" data-testid="list-progress" />
+    }
+
+    @if (listErrorKey(); as errKey) {
+      <div class="el-error-bar" role="alert" data-testid="list-error">
+        <span>{{ errKey | translate }}</span>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="retry()"
+          data-testid="retry-list-btn"
+        >
+          <mat-icon>refresh</mat-icon>
+          {{ 'EL.LIST.RETRY' | translate }}
+        </button>
+      </div>
+    }
+
+    <div class="el-table-scroll">
+      <table mat-table [dataSource]="items()" data-testid="employee-table">
+        <ng-container matColumnDef="employeeCode">
+          <th mat-header-cell *matHeaderCellDef>{{ 'EL.COL.CODE' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="el-code-cell">{{ row.employeeCode }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fullName">
+          <th mat-header-cell *matHeaderCellDef>{{ 'EL.COL.FULL_NAME' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="el-name-cell">{{ row.fullName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="position">
+          <th mat-header-cell *matHeaderCellDef>{{ 'EL.COL.POSITION' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.position }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="department">
+          <th mat-header-cell *matHeaderCellDef>{{ 'EL.COL.DEPARTMENT' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.department }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="branch">
+          <th mat-header-cell *matHeaderCellDef>{{ 'EL.COL.BRANCH' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.branch }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="el-actions-col">
+            {{ 'EL.ACTIONS.MENU' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="el-actions-col">
+            <button
+              mat-icon-button
+              type="button"
+              [matMenuTriggerFor]="rowMenu"
+              [matMenuTriggerData]="{ row: row }"
+              [attr.aria-label]="'EL.ACTIONS.MENU' | translate"
+              (click)="$event.stopPropagation()"
+              (keydown.enter)="$event.stopPropagation()"
+              data-testid="employee-row-menu-btn"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          class="el-clickable-row"
+          tabindex="0"
+          role="link"
+          data-testid="employee-row"
+          (click)="openEmployee(row.employeeId)"
+          (keydown.enter)="openEmployee(row.employeeId)"
+        ></tr>
+      </table>
+    </div>
+
+    <mat-menu #rowMenu="matMenu">
+      <ng-template matMenuContent let-row="row">
+        <button mat-menu-item (click)="openEmployee(row.employeeId)" data-testid="menu-view-employee">
+          <mat-icon>visibility</mat-icon>
+          <span>{{ 'EL.ACTIONS.VIEW' | translate }}</span>
+        </button>
+        <button mat-menu-item (click)="openEditEmployee(row)" data-testid="menu-edit-job">
+          <mat-icon>edit</mat-icon>
+          <span>{{ 'EL.ACTIONS.EDIT' | translate }}</span>
+        </button>
+        <button
+          mat-menu-item
+          (click)="confirmDeleteEmployee(row)"
+          data-testid="menu-delete-employee"
+        >
+          <mat-icon color="warn">delete_outline</mat-icon>
+          <span>{{ 'EL.ACTIONS.DELETE' | translate }}</span>
+        </button>
+      </ng-template>
+    </mat-menu>
+
+    @if (!listLoading() && !listErrorKey() && items().length === 0) {
+      <p class="el-empty" data-testid="empty-employees">{{ 'EL.LIST.EMPTY' | translate }}</p>
+    }
+
+    <mat-paginator
+      [length]="totalElements()"
+      [pageIndex]="page()"
+      [pageSize]="size()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPageChange($event)"
+      data-testid="employee-paginator"
+    />
+  </mat-card-content>
+</mat-card>

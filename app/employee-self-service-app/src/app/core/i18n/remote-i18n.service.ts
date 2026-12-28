@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpClient } from '@angular/common/http';
+import { HttpBackend, HttpClient } from '@angular/common/http';
 import { TranslateService, TranslationObject } from '@ngx-translate/core';
 
 declare const __webpack_public_path__: string;
@@ -14,7 +14,7 @@ declare const __webpack_public_path__: string;
  */
 @Injectable({ providedIn: 'root' })
 export class RemoteI18nService {
-  private readonly http = inject(HttpClient);
+  private readonly http = new HttpClient(inject(HttpBackend));
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly loaded = new Set<string>();

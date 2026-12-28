@@ -22,6 +22,12 @@ public class GlobalExceptionHandler {
                 .body(new ApiError(ex.getCode(), ex.getMessage()));
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ApiError> handleForbidden(ForbiddenException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ApiError(ex.getCode(), ex.getMessage()));
+    }
+
     @ExceptionHandler(InvalidDocumentException.class)
     public ResponseEntity<ApiError> handleInvalidDocument(InvalidDocumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

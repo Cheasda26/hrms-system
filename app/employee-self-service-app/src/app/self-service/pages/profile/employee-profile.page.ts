@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, OnInit, effect, inject } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -9,6 +9,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
@@ -43,6 +44,7 @@ import { employeeProfileFeature } from './store/employee-profile.reducer';
     MatChipsModule,
     MatButtonModule,
     MatIconModule,
+    MatMenuModule,
     MatProgressBarModule,
     MatDialogModule,
   ],
@@ -64,6 +66,7 @@ export class EmployeeProfilePage implements OnInit {
   readonly docErrorKey = this.store.selectSignal(employeeProfileFeature.selectDocErrorKey);
 
   readonly maritalStatuses: MaritalStatus[] = ['SINGLE', 'MARRIED', 'DIVORCED', 'WIDOWED'];
+  readonly editingGeneral = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     maritalStatus: ['SINGLE' as MaritalStatus, [Validators.required]],
@@ -192,16 +195,23 @@ export class EmployeeProfilePage implements OnInit {
     return member.initials || FamilyMemberDialogComponent.computeInitials(member.fullName);
   }
 
+  toggleEditGeneral(): void {
+    this.editingGeneral.update((v) => !v);
+  }
+
   saveDraft(): void {
     if (this.form.invalid) {
+      this.editingGeneral.set(true);
       this.form.markAllAsTouched();
       return;
     }
+    this.editingGeneral.set(false);
     this.store.dispatch(EmployeeProfileActions.save({ request: this.buildRequest('DRAFT') }));
   }
 
   reviewAndSubmit(): void {
     if (this.form.invalid) {
+      this.editingGeneral.set(true);
       this.form.markAllAsTouched();
       return;
     }
@@ -214,6 +224,7 @@ export class EmployeeProfilePage implements OnInit {
       .afterClosed()
       .subscribe((confirmed) => {
         if (confirmed) {
+          this.editingGeneral.set(false);
           this.store.dispatch(EmployeeProfileActions.save({ request }));
         }
       });
