@@ -3,6 +3,67 @@
 }
 
 <div class="ep-surface">
+  <!-- Top Job Information Panel (Read-Only) -->
+  @if (profile(); as p) {
+    <mat-accordion multi class="ep-job-accordion">
+      <mat-expansion-panel [expanded]="true" class="ep-panel">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <div class="ep-header-stack">
+              <span class="ep-header-title" data-testid="profile-job-fullname">
+                {{ p.fullName || ('ESS.NAV.PROFILE' | translate) }}
+              </span>
+              <span class="ep-header-sub">{{ 'EL.DETAIL.JOB_TITLE' | translate }}</span>
+            </div>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <div class="ep-job-grid">
+          <div class="ep-ro-field">
+            <span class="ep-ro-label">{{ 'EL.COL.CODE' | translate }}</span>
+            <strong class="ep-ro-value" data-testid="profile-job-code">
+              {{ p.employeeCode || '—' }}
+            </strong>
+          </div>
+          <div class="ep-ro-field">
+            <span class="ep-ro-label">{{ 'EL.COL.POSITION' | translate }}</span>
+            <strong class="ep-ro-value" data-testid="profile-job-position">
+              {{ p.position || '—' }}
+            </strong>
+          </div>
+          <div class="ep-ro-field">
+            <span class="ep-ro-label">{{ 'EL.COL.DEPARTMENT' | translate }}</span>
+            <strong class="ep-ro-value" data-testid="profile-job-department">
+              {{ p.department || '—' }}
+            </strong>
+          </div>
+          <div class="ep-ro-field">
+            <span class="ep-ro-label">{{ 'EL.COL.BRANCH' | translate }}</span>
+            <strong class="ep-ro-value" data-testid="profile-job-branch">
+              {{ p.branch || '—' }}
+            </strong>
+          </div>
+          <div class="ep-ro-field">
+            <span class="ep-ro-label">{{ 'EL.DETAIL.WORK_EMAIL' | translate }}</span>
+            <strong class="ep-ro-value" data-testid="profile-job-email">
+              {{ p.workEmail || '—' }}
+            </strong>
+          </div>
+          <div class="ep-ro-field">
+            <span class="ep-ro-label">{{ 'EL.DETAIL.JOIN_DATE' | translate }}</span>
+            <strong class="ep-ro-value" data-testid="profile-job-joindate">
+              @if (p.joinDate) {
+                {{ p.joinDate | date: 'dd MMMM yyyy' }}
+              } @else {
+                —
+              }
+            </strong>
+          </div>
+        </div>
+      </mat-expansion-panel>
+    </mat-accordion>
+  }
+
   <mat-accordion multi class="ep-grid">
     <!-- Left Column: General Information -->
     <mat-expansion-panel [expanded]="true" class="ep-panel ep-left-col">
@@ -44,7 +105,7 @@
             {{ (editingGeneral() ? 'EP.MENU.DONE_EDITING' : 'EP.MENU.EDIT_GENERAL') | translate }}
           </span>
         </button>
-        <button mat-menu-item (click)="fileInput.click()">
+        <button mat-menu-item (click)="triggerFileUpload()">
           <mat-icon>cloud_upload</mat-icon>
           <span>{{ 'EP.MENU.UPLOAD_DOC' | translate }}</span>
         </button>
@@ -152,7 +213,9 @@
           </div>
           <div class="ep-ro-field">
             <span class="ep-ro-label">{{ 'EP.GENERAL.PERSONAL_EMAIL' | translate }}</span>
-            <strong class="ep-ro-value">{{ form.controls.personalEmail.value || '—' }}</strong>
+            <strong class="ep-ro-value" data-testid="readonly-email">
+              {{ form.controls.personalEmail.value || '—' }}
+            </strong>
           </div>
           <div class="ep-ro-field">
             <span class="ep-ro-label">{{ 'EP.GENERAL.EMERGENCY_CONTACT' | translate }}</span>
@@ -180,7 +243,7 @@
           appearance="outlined"
           class="ep-upload-dropzone"
           data-testid="upload-dropzone"
-          (click)="fileInput.click()"
+          (click)="triggerFileUpload()"
           (dragover)="onDragOver($event)"
           (drop)="onFileDropped($event)"
         >
@@ -386,34 +449,54 @@
   </mat-accordion>
 
   <footer class="ep-action-bar">
-    <button mat-stroked-button type="button" class="ep-back-btn" data-testid="back-btn" (click)="goBack()">
+    <button
+      mat-stroked-button
+      type="button"
+      class="ep-back-btn"
+      data-testid="back-btn"
+      (click)="goBack()"
+    >
       <mat-icon>arrow_back</mat-icon>
       {{ 'EP.ACTIONS.BACK' | translate }}
     </button>
 
     <div class="ep-action-right">
-      <button
-        mat-stroked-button
-        type="button"
-        class="ep-draft-btn"
-        data-testid="save-draft-btn"
-        [disabled]="saving()"
-        (click)="saveDraft()"
-      >
-        <mat-icon>save</mat-icon>
-        {{ 'EP.ACTIONS.SAVE_DRAFT' | translate }}
-      </button>
-      <button
-        mat-flat-button
-        type="button"
-        class="ep-submit-btn"
-        data-testid="review-submit-btn"
-        [disabled]="saving()"
-        (click)="reviewAndSubmit()"
-      >
-        <mat-icon>check</mat-icon>
-        {{ 'EP.ACTIONS.REVIEW_SUBMIT' | translate }}
-      </button>
+      @if (isHr()) {
+        <button
+          mat-flat-button
+          type="button"
+          class="ep-submit-btn"
+          data-testid="hr-update-btn"
+          [disabled]="saving()"
+          (click)="updateDirectly()"
+        >
+          <mat-icon>check</mat-icon>
+          {{ 'EP.ACTIONS.UPDATE' | translate }}
+        </button>
+      } @else {
+        <button
+          mat-stroked-button
+          type="button"
+          class="ep-draft-btn"
+          data-testid="save-draft-btn"
+          [disabled]="saving()"
+          (click)="saveDraft()"
+        >
+          <mat-icon>save</mat-icon>
+          {{ 'EP.ACTIONS.SAVE_DRAFT' | translate }}
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          class="ep-submit-btn"
+          data-testid="review-submit-btn"
+          [disabled]="saving()"
+          (click)="reviewAndSubmit()"
+        >
+          <mat-icon>check</mat-icon>
+          {{ 'EP.ACTIONS.SUBMIT_REVIEW' | translate }}
+        </button>
+      }
     </div>
   </footer>
 </div>

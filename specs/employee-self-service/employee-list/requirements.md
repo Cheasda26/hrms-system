@@ -10,7 +10,8 @@
 ## 1. Summary
 HR users manage the ARDB employee directory in one HRMS-styled area at `/self-service/employees`. The page shows the employee table (existing job-summary columns, search, filters, pagination); each row's three-dot (`⋮`) menu provides View, Edit, and Delete. Employee details are reachable **only from the Employee List**: clicking a row or View replaces the table with that employee's details in the same area, with a `Back to Employee List` action. There is no separate Employee Details tab, and the employee's own profile tab is labelled `My Profile` so it is not confused with HR employee records. Edit changes job fields only, and Delete requires confirmation. Employee profile data remains viewable and editable from the details view, reusing feature EP. The employee directory is not embedded on Dashboard.
 
-> **Change 2026-12-25 (approved by requester):** removed the `Employees` / `Employee Details` tabs (AC-EL-12, AC-EL-17, AC-EL-18, AC-EL-28 revised), renamed the `ESS.NAV.PROFILE` tab to `My Profile`, and fixed the federated blank-page crash (NG0201 `_ViewRepeater`) by sharing Angular CDK/Material FESM chunks in both `webpack.config.js` files.
+> **Change 2026-12-25 (approved by requester):** removed the `Employees` / `Employee Details` tabs (AC-EL-12, AC-EL-17, AC-EL-18, AC-EL-28 revised), renamed the `ESS.NAV.PROFILE` tab to `My Profile`, and fixed the federated blank-page crash (NG0201 `_ViewRepeater`).
+> **Change 2026-12-30 (requested by stakeholder):** upgraded `/self-service/employees/:employeeId` to use the two-column collapsible card edit layout (General Information with `Edit General Info` + `Attach Supporting Document` dropzone, Education with `+ Add New Degree`, Family with `+ Add Family Member`, `Save Draft` / `Review and Submit`) for HR editing any employee's info (`AC-EL-30..32`), added `POST /v1/employees/{employeeId}/profile/document` for HR document upload, made `/self-service/profile` (`My Profile`) strictly read-only (`AC-EP-15..16`), and resolved Module Federation dev OOM by skipping `@angular/cdk` and `@angular/material` from `shareAll`.
 
 ## 2. Actors and permissions
 | Actor | Description | Rule |
@@ -77,7 +78,10 @@ HR users manage the ARDB employee directory in one HRMS-styled area at `/self-se
 | AC-EL-26 | WHEN an HR user selects `Delete` from an employee's row menu and confirms, THE SYSTEM SHALL delete the employee via `DELETE /v1/employees/{employeeId}` and refresh the directory. |
 | AC-EL-27 | WHEN an HR user selects `Edit Profile` (or `+ Add Profile`) in the employee details view and saves valid profile details, THE SYSTEM SHALL create or update that employee's profile via `PUT /v1/employees/{employeeId}/profile`. |
 | AC-EL-28 | WHEN an HR user opens `/self-service/employees`, THE SYSTEM SHALL show only the employee table (no Employee Details tab), and THE SYSTEM SHALL label the employee's own profile navigation tab `My Profile`; employee details SHALL open only by selecting an employee from the table. |
-| AC-EL-29 | WHEN `/self-service/employees` is rendered inside `hrms-host` via Module Federation, THE SYSTEM SHALL render the employee table without dependency-injection errors (single shared copy of Angular CDK/Material internals). |
+| AC-EL-29 | WHEN `/self-service/employees` is rendered inside `hrms-host` via Module Federation, THE SYSTEM SHALL render the employee table without dependency-injection errors (each app bundles its own tree-shaken Angular CDK/Material modules cleanly). |
+| AC-EL-30 | WHEN an HR user opens `/self-service/employees/{employeeId}`, THE SYSTEM SHALL display the employee's Job Information header (with Edit Job / Delete actions) alongside the two-column collapsible card layout for editing employee info: **General Information** (`Edit General Info` toggle + **Attach Supporting Document** upload dropzone), **Education** (`+ Add New Degree` + per-item Edit/Delete menu), **Family** (`+ Add Family Member` + per-item Edit/Delete menu), and footer actions (`Back to Employee List`, `Save Draft`, `Review and Submit`). |
+| AC-EL-31 | WHEN an HR user selects or drops a valid file (`PDF`, `JPG`, or `PNG`, `<= 5 MB`) in the **Attach Supporting Document** area on `/self-service/employees/{employeeId}`, THE SYSTEM SHALL upload and validate it via `POST /v1/employees/{employeeId}/profile/document` (HR-only: `401` unauthenticated, `403` non-HR, `404` unknown employee, `400` invalid file) and display the attached file summary; invalid files SHALL be rejected with a translated error message. |
+| AC-EL-32 | WHEN an HR user clicks `Save Draft` or confirms `Review and Submit` on `/self-service/employees/{employeeId}`, THE SYSTEM SHALL persist General Information, Supporting Document, Education, and Family via `PUT /v1/employees/{employeeId}/profile` with `status: "DRAFT"` or `"SUBMITTED"` and show a translated `MatSnackBar` confirmation. |
 
 ## 4. Data
 
@@ -108,6 +112,7 @@ HR users manage the ARDB employee directory in one HRMS-styled area at `/self-se
 | `GET /v1/employees/{employeeId}` | Job information plus `profile`, which is `null` if none exists |
 | `PUT /v1/employees/{employeeId}` | Update employee job record (HR only) |
 | `PUT /v1/employees/{employeeId}/profile` | Create or update employee personal/education/family profile (HR only) |
+| `POST /v1/employees/{employeeId}/profile/document` | Upload and validate supporting document (`PDF`/`JPG`/`PNG`, `<= 5 MB`) for an employee's profile (HR only) |
 | `DELETE /v1/employees/{employeeId}` | Delete employee and associated profile (HR only) |
 
 - Errors use the existing `ApiError` format.

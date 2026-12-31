@@ -17,7 +17,8 @@
   "EP": {
     "GENERAL": {
       "TITLE": "General Information",
-      "SUBTITLE": "Update your personal and contact information.",
+      "SUBTITLE": "Update personal and contact information.",
+      "READONLY_SUBTITLE": "View your personal and contact information.",
       "MARITAL_STATUS": "Marital Status",
       "PHONE_NUMBER": "Phone Number",
       "PERSONAL_EMAIL": "Personal Email",
@@ -33,14 +34,16 @@
     },
     "DOC": {
       "TITLE": "Attach Supporting Document",
-      "SUBTITLE": "Upload any document that supports your personal information.",
+      "SUBTITLE": "Upload any document that supports this employee's information.",
       "DROPZONE": "Click to upload or drag and drop a PDF, JPG, or PNG file",
       "MAX_SIZE": "(Max size 5 MB)",
+      "NONE": "No supporting document attached.",
       "ERROR_INVALID": "Only PDF, JPG, or PNG files up to 5 MB are allowed."
     },
     "EDU": {
       "TITLE": "Education",
-      "SUBTITLE": "Add or update your education details.",
+      "SUBTITLE": "Add or update education details.",
+      "READONLY_SUBTITLE": "Your academic qualifications on record.",
       "ADD": "Add New Degree",
       "GRADUATED": "Graduated",
       "DEGREE_CODE": "Short Code (e.g. BBA)",
@@ -51,7 +54,8 @@
     },
     "FAM": {
       "TITLE": "Family",
-      "SUBTITLE": "Add or update your family members.",
+      "SUBTITLE": "Add or update family members.",
+      "READONLY_SUBTITLE": "Your family members on record.",
       "ADD": "Add Family Member",
       "FULL_NAME": "Full Name",
       "RELATIONSHIP": "Relationship",
@@ -68,7 +72,9 @@
     "ACTIONS": {
       "BACK": "Back to previous",
       "SAVE_DRAFT": "Save Draft",
+      "SUBMIT_REVIEW": "Submit for Review",
       "REVIEW_SUBMIT": "Review and Submit",
+      "UPDATE": "Update",
       "SAVE": "Save",
       "CANCEL": "Cancel",
       "CONFIRM_SUBMIT": "Confirm & Submit"
@@ -83,6 +89,7 @@
       "SUBMITTED": "Employee details submitted successfully.",
       "ERROR": "Could not save employee details. Please check your inputs."
     },
+    "READONLY_NOTICE": "Read-only — please contact HR to update your profile information.",
     "MENU": {
       "ACTIONS": "Actions",
       "EDIT_GENERAL": "Edit General Info",
@@ -118,6 +125,7 @@
       "BACK": "Back to Employee List",
       "JOB_TITLE": "Job Information",
       "WORK_EMAIL": "Work Email",
+      "JOIN_DATE": "Join Date",
       "PROFILE_STATUS": "Profile Status",
       "SUPPORTING_DOC": "Supporting Document",
       "NO_DOCUMENT": "No document attached",

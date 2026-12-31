@@ -381,6 +381,66 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /v1/employees/{employeeId}/profile/document:
+    post:
+      operationId: uploadEmployeeSupportingDocument
+      tags:
+        - EmployeeDirectory
+      summary: Upload and validate a supporting document (PDF, JPG, PNG up to 5 MB) for an employee's profile (HR only)
+      x-acceptance-criteria:
+        - AC-EL-20
+        - AC-EL-21
+        - AC-EL-31
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Supporting document validated and attached
+          content:
+            application/json:
+              schema:
+                $ref: '../employee-profile/api.openapi.yaml#/components/schemas/SupportingDocumentDto'
+        '400':
+          description: Unsupported file type or file size exceeds 5 MB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden (requires HR role)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
   securitySchemes:
     bearerAuth:

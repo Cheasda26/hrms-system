@@ -6,6 +6,7 @@ import {
   EmployeePageResponse,
   SaveEmployeeJobRequest,
   SaveEmployeeProfileRequest,
+  SupportingDocument,
 } from './employee-directory.models';
 
 export const EmployeeDirectoryActions = createActionGroup({
@@ -33,6 +34,10 @@ export const EmployeeDirectoryActions = createActionGroup({
     'Update Employee Success': props<{ detail: EmployeeDetail }>(),
     'Upsert Profile': props<{ employeeId: string; request: SaveEmployeeProfileRequest }>(),
     'Upsert Profile Success': props<{ detail: EmployeeDetail }>(),
+    'Upload Document': props<{ employeeId: string; file: File }>(),
+    'Upload Document Success': props<{ document: SupportingDocument }>(),
+    'Upload Document Failure': props<{ errorKey: string }>(),
+    'Reject Document': props<{ errorKey: string }>(),
     'Delete Employee': props<{ employeeId: string; navigateToDashboard?: boolean }>(),
     'Delete Employee Success': props<{ employeeId: string; navigateToDashboard?: boolean }>(),
     'Mutation Failure': props<{ errorKey: string }>(),

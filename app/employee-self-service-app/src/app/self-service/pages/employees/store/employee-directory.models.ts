@@ -1,6 +1,7 @@
 import {
   EmployeeProfileResponse,
   SaveEmployeeProfileRequest,
+  SupportingDocument,
 } from '../../profile/store/employee-profile.models';
 
 export interface SaveEmployeeJobRequest {
@@ -74,6 +75,9 @@ export interface EmployeeDirectoryState {
   detailNotFound: boolean;
   detailErrorKey: string | null;
   mutating: boolean;
+  documentUploading: boolean;
+  uploadedDocument: SupportingDocument | null;
+  docErrorKey: string | null;
 }
 
-export type { SaveEmployeeProfileRequest };
+export type { SaveEmployeeProfileRequest, SupportingDocument };

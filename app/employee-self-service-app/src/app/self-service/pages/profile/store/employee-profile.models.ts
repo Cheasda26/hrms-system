@@ -43,6 +43,13 @@ export interface SaveEmployeeProfileRequest {
 
 export interface EmployeeProfileResponse extends SaveEmployeeProfileRequest {
   employeeId: string;
+  employeeCode?: string | null;
+  fullName?: string | null;
+  position?: string | null;
+  department?: string | null;
+  branch?: string | null;
+  workEmail?: string | null;
+  joinDate?: string | null;
 }
 
 export interface EmployeeProfileState {

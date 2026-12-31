@@ -39,13 +39,15 @@ public class EmployeeProfileController {
     public EmployeeProfileResponse saveMyProfile(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
             @Valid @RequestBody SaveEmployeeProfileRequest request) {
-        return profileService.saveProfile(employeeResolver.resolveEmployeeId(authHeader), request);
+        String employeeId = employeeResolver.resolveEmployeeId(authHeader);
+        return profileService.saveProfile(employeeId, request);
     }
 
     @PostMapping(path = "/document", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public SupportingDocumentDto uploadSupportingDocument(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
             @RequestPart("file") MultipartFile file) {
-        return profileService.attachSupportingDocument(employeeResolver.resolveEmployeeId(authHeader), file);
+        String employeeId = employeeResolver.resolveEmployeeId(authHeader);
+        return profileService.attachSupportingDocument(employeeId, file);
     }
 }

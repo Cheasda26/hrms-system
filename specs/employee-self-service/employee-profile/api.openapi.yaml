@@ -52,7 +52,7 @@ paths:
       operationId: saveMyProfile
       tags:
         - EmployeeProfile
-      summary: Save employee profile as DRAFT or SUBMITTED (including General Information, Education, and Family lists)
+      summary: Save employee profile as DRAFT or SUBMITTED (HR only)
       x-acceptance-criteria:
         - AC-EP-03
         - AC-EP-07
@@ -61,6 +61,7 @@ paths:
         - AC-EP-11
         - AC-EP-12
         - AC-EP-13
+        - AC-EP-16
       requestBody:
         required: true
         content:
@@ -89,16 +90,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden (requires HR role)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /v1/employees/me/profile/document:
     post:
       operationId: uploadSupportingDocument
       tags:
         - EmployeeProfile
-      summary: Upload and validate supporting document (PDF, JPG, PNG up to 5 MB)
+      summary: Upload and validate supporting document (PDF, JPG, PNG up to 5 MB; HR only)
       x-acceptance-criteria:
         - AC-EP-04
         - AC-EP-05
+        - AC-EP-16
       requestBody:
         required: true
         content:
@@ -127,6 +135,18 @@ paths:
               example:
                 code: INVALID_DOCUMENT
                 message: File must be PDF, JPG, or PNG and at most 5 MB
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden (requires HR role)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   securitySchemes:
     bearerAuth:

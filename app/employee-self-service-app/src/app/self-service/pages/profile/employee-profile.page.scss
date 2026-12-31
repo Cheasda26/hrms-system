@@ -5,6 +5,18 @@
   padding: 24px;
 }
 
+.ep-job-accordion {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.ep-job-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding-top: 4px;
+}
+
 .ep-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -237,7 +249,8 @@
 
 @media (max-width: 960px) {
   .ep-grid,
-  .ep-form-grid {
+  .ep-form-grid,
+  .ep-job-grid {
     grid-template-columns: 1fr;
   }
 }

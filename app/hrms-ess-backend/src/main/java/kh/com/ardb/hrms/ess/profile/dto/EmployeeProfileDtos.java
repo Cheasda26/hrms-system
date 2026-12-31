@@ -52,6 +52,13 @@ public final class EmployeeProfileDtos {
 
     public record EmployeeProfileResponse(
             String employeeId,
+            String employeeCode,
+            String fullName,
+            String position,
+            String department,
+            String branch,
+            String workEmail,
+            LocalDate joinDate,
             MaritalStatus maritalStatus,
             String phoneCountryCode,
             String phoneNumber,

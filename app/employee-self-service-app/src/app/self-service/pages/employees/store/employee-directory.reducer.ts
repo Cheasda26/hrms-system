@@ -22,6 +22,9 @@ export const initialEmployeeDirectoryState: EmployeeDirectoryState = {
   detailNotFound: false,
   detailErrorKey: null,
   mutating: false,
+  documentUploading: false,
+  uploadedDocument: null,
+  docErrorKey: null,
 };
 
 const reducer = createReducer(
@@ -119,6 +122,9 @@ const reducer = createReducer(
       detailLoading: true,
       detailNotFound: false,
       detailErrorKey: null,
+      documentUploading: false,
+      uploadedDocument: null,
+      docErrorKey: null,
     }),
   ),
   on(
@@ -129,6 +135,8 @@ const reducer = createReducer(
       detailLoading: false,
       detailNotFound: false,
       detailErrorKey: null,
+      uploadedDocument: detail.profile?.supportingDocument ?? null,
+      docErrorKey: null,
     }),
   ),
   on(
@@ -187,6 +195,42 @@ const reducer = createReducer(
       ...state,
       mutating: false,
       selectedEmployee: detail,
+      uploadedDocument: detail.profile?.supportingDocument ?? null,
+      docErrorKey: null,
+    }),
+  ),
+  on(
+    EmployeeDirectoryActions.uploadDocument,
+    (state): EmployeeDirectoryState => ({
+      ...state,
+      documentUploading: true,
+      docErrorKey: null,
+    }),
+  ),
+  on(
+    EmployeeDirectoryActions.uploadDocumentSuccess,
+    (state, { document }): EmployeeDirectoryState => ({
+      ...state,
+      documentUploading: false,
+      uploadedDocument: document,
+      docErrorKey: null,
+      selectedEmployee: state.selectedEmployee
+        ? {
+            ...state.selectedEmployee,
+            profile: state.selectedEmployee.profile
+              ? { ...state.selectedEmployee.profile, supportingDocument: document }
+              : null,
+          }
+        : null,
+    }),
+  ),
+  on(
+    EmployeeDirectoryActions.uploadDocumentFailure,
+    EmployeeDirectoryActions.rejectDocument,
+    (state, { errorKey }): EmployeeDirectoryState => ({
+      ...state,
+      documentUploading: false,
+      docErrorKey: errorKey,
     }),
   ),
   on(

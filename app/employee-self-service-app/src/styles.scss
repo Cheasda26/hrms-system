@@ -239,3 +239,13 @@ body {
   padding: 0 20px !important;
   font-weight: 600 !important;
 }
+
+.ep-danger-btn.mat-mdc-outlined-button {
+  background: var(--hrms-status-error-bg) !important;
+  border-color: transparent !important;
+  color: var(--hrms-status-error) !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+  padding: 0 18px !important;
+  font-weight: 600 !important;
+}

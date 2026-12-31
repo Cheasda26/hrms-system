@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -23,6 +24,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
@@ -318,5 +320,42 @@ class EmployeeDirectoryControllerTest {
         mockMvc.perform(get("/v1/employees/" + newId)
                         .header(HttpHeaders.AUTHORIZATION, hrToken()))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("AC-EL-31 POST /v1/employees/{employeeId}/profile/document validates and attaches supporting document for HR only")
+    void AC_EL_31_shouldUploadEmployeeSupportingDocumentForHrOnly() throws Exception {
+        // AC-EL-31
+        MockMultipartFile validPdf = new MockMultipartFile("file", "contract.pdf", "application/pdf", new byte[512]);
+        mockMvc.perform(multipart("/v1/employees/emp-0001/profile/document").file(validPdf)
+                        .header(HttpHeaders.AUTHORIZATION, hrToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fileName").value("contract.pdf"))
+                .andExpect(jsonPath("$.contentType").value("application/pdf"))
+                .andExpect(jsonPath("$.sizeBytes").value(512));
+
+        // Non-HR receives 403
+        mockMvc.perform(multipart("/v1/employees/emp-0001/profile/document").file(validPdf)
+                        .header(HttpHeaders.AUTHORIZATION, employeeToken()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+
+        // Unauthenticated receives 401
+        mockMvc.perform(multipart("/v1/employees/emp-0001/profile/document").file(validPdf))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+
+        // Unknown employee receives 404
+        mockMvc.perform(multipart("/v1/employees/emp-missing/profile/document").file(validPdf)
+                        .header(HttpHeaders.AUTHORIZATION, hrToken()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+
+        // Unsupported file type receives 400
+        MockMultipartFile invalidExe = new MockMultipartFile("file", "bad.exe", "application/octet-stream", new byte[32]);
+        mockMvc.perform(multipart("/v1/employees/emp-0001/profile/document").file(invalidExe)
+                        .header(HttpHeaders.AUTHORIZATION, hrToken()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_DOCUMENT"));
     }
 }

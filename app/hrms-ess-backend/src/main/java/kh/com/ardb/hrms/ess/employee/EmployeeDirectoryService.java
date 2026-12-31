@@ -12,11 +12,13 @@ import kh.com.ardb.hrms.ess.employee.dto.EmployeeDirectoryDtos.SaveEmployeeJobRe
 import kh.com.ardb.hrms.ess.profile.EmployeeProfileService;
 import kh.com.ardb.hrms.ess.profile.dto.EmployeeProfileDtos.EmployeeProfileResponse;
 import kh.com.ardb.hrms.ess.profile.dto.EmployeeProfileDtos.SaveEmployeeProfileRequest;
+import kh.com.ardb.hrms.ess.profile.dto.EmployeeProfileDtos.SupportingDocumentDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class EmployeeDirectoryService {
@@ -138,6 +140,12 @@ public class EmployeeDirectoryService {
         Employee emp = findOrThrow(employeeId);
         EmployeeProfileResponse profile = employeeProfileService.upsertProfile(employeeId, req);
         return toDetail(emp, profile);
+    }
+
+    @Transactional
+    public SupportingDocumentDto uploadEmployeeDocument(String employeeId, MultipartFile file) {
+        findOrThrow(employeeId);
+        return employeeProfileService.attachOrValidateSupportingDocument(employeeId, file);
     }
 
     @Transactional

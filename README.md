@@ -31,7 +31,25 @@ Useful backend dev tools (when backends are running):
 
 ## 3. Quick Start (Run Full Application)
 
-Start the **backends** first, then the **federated remote frontends** (`:4203` and `:4201`), and finally the **host shell** (`:4200`).
+### One-command startup (Windows)
+
+From the repository root, run:
+
+```powershell
+.\run-all.cmd
+```
+
+This opens all three backends and all three Angular apps in separate command windows.
+On the first run, it installs dependencies for any frontend that does not yet have a
+`node_modules` directory. Backends use their default `dev` profile with in-memory H2;
+PostgreSQL is not required. Once the Host window reports that it is ready, open
+**http://localhost:4200**. Close each service window to stop that service.
+
+Prerequisites: Node.js 20+, npm 10+, and Java 25+ available on `PATH` or through `JAVA_HOME`.
+
+### Manual startup
+
+If you prefer separate terminals, start the **backends** first, then the **federated remote frontends** (`:4203` and `:4201`), and finally the **host shell** (`:4200`).
 
 ### Step A — Start the Backends (from workspace root `ardb-hrms/`)
 

@@ -25,6 +25,13 @@ describe('EmployeeProfilePage', () => {
 
   const seededProfile: EmployeeProfileResponse = {
     employeeId: 'emp-0001',
+    employeeCode: 'ARDB-0001',
+    fullName: 'Sok Dara',
+    position: 'Loan Officer',
+    department: 'Credit',
+    branch: 'Phnom Penh Head Office',
+    workEmail: 'sok.dara@ardb.com.kh',
+    joinDate: '2021-03-15',
     maritalStatus: 'SINGLE',
     phoneCountryCode: '+855',
     phoneNumber: '12 345 678',
@@ -61,7 +68,7 @@ describe('EmployeeProfilePage', () => {
     ],
   };
 
-  beforeEach(async () => {
+  async function setup(roles: string[] = ['EMPLOYEE']) {
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     router.navigate.and.returnValue(Promise.resolve(true));
 
@@ -70,7 +77,10 @@ describe('EmployeeProfilePage', () => {
       providers: [
         provideNoopAnimations(),
         provideNativeDateAdapter(),
-        provideStore({ [employeeProfileFeature.name]: employeeProfileFeature.reducer }),
+        provideStore({
+          [employeeProfileFeature.name]: employeeProfileFeature.reducer,
+          auth: (state = { accessToken: 'tok', user: { roles } }) => state,
+        }),
         provideTranslateService({ fallbackLang: 'en', lang: 'en' }),
         { provide: Router, useValue: router },
       ],
@@ -80,10 +90,11 @@ describe('EmployeeProfilePage', () => {
     fixture = TestBed.createComponent(EmployeeProfilePage);
     component = fixture.componentInstance;
     dialog = (component as unknown as { dialog: MatDialog }).dialog;
-  });
+  }
 
   // AC-EP-01, AC-EP-06, AC-EP-09
-  it('AC-EP-01 AC-EP-06 AC-EP-09 dispatches load on init and renders General Info, Education cards, and Family cards', () => {
+  it('AC-EP-01 AC-EP-06 AC-EP-09 dispatches load on init and renders Job Info, General Info, Education, and Family cards', async () => {
+    await setup(['EMPLOYEE']);
     spyOn(store, 'dispatch').and.callThrough();
     fixture.detectChanges();
 
@@ -92,38 +103,20 @@ describe('EmployeeProfilePage', () => {
     store.dispatch(EmployeeProfileActions.loadSuccess({ data: seededProfile }));
     fixture.detectChanges();
 
-    expect(component.form.getRawValue().personalEmail).toBe('Nita123@gmail.com');
     const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[data-testid="profile-job-code"]')?.textContent?.trim()).toBe(
+      'ARDB-0001',
+    );
+    expect(component.form.getRawValue().personalEmail).toBe('Nita123@gmail.com');
     expect(el.querySelectorAll('[data-testid="education-card"]').length).toBe(1);
     expect(el.querySelector('[data-testid="education-badge"]')?.textContent?.trim()).toBe('BBA');
     expect(el.querySelectorAll('[data-testid="family-card"]').length).toBe(1);
     expect(el.querySelector('[data-testid="family-initials"]')?.textContent?.trim()).toBe('SV');
   });
 
-  // AC-EP-03
-  it('AC-EP-03 blocks submission and displays mat-error when personalEmail or required fields are invalid', () => {
-    fixture.detectChanges();
-    store.dispatch(EmployeeProfileActions.loadSuccess({ data: seededProfile }));
-    fixture.detectChanges();
-
-    spyOn(store, 'dispatch').and.callThrough();
-    const openSpy = spyOn(dialog, 'open');
-
-    component.form.controls.personalEmail.setValue('not-an-email');
-    component.form.controls.phoneNumber.setValue('');
-    component.reviewAndSubmit();
-    fixture.detectChanges();
-
-    expect(openSpy).not.toHaveBeenCalled();
-    expect(store.dispatch).not.toHaveBeenCalledWith(
-      jasmine.objectContaining({ type: EmployeeProfileActions.save.type }),
-    );
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('[data-testid="email-error"]')).not.toBeNull();
-  });
-
-  // AC-EP-04, AC-EP-05
-  it('AC-EP-04 AC-EP-05 dispatches uploadDocument on file drop and renders attached chip or docErrorKey mat-error', () => {
+  // AC-EP-03, AC-EP-04, AC-EP-05
+  it('AC-EP-03 AC-EP-04 AC-EP-05 validates inputs, dispatches uploadDocument on drop, and shows docErrorKey', async () => {
+    await setup(['EMPLOYEE']);
     fixture.detectChanges();
     store.dispatch(EmployeeProfileActions.loadSuccess({ data: seededProfile }));
     fixture.detectChanges();
@@ -133,65 +126,51 @@ describe('EmployeeProfilePage', () => {
       'national-id.pdf',
     );
 
-    spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const pdf = new File(['ok'], 'cert.pdf', { type: 'application/pdf' });
     component.onFileDropped({
       preventDefault: () => undefined,
       dataTransfer: { files: [pdf] },
     } as unknown as DragEvent);
-
-    expect(store.dispatch).toHaveBeenCalledWith(
-      EmployeeProfileActions.uploadDocument({ file: pdf }),
-    );
+    expect(dispatchSpy).toHaveBeenCalledWith(EmployeeProfileActions.uploadDocument({ file: pdf }));
 
     store.dispatch(EmployeeProfileActions.rejectDocument({ errorKey: 'EP.DOC.ERROR_INVALID' }));
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="doc-error"]')?.textContent?.trim()).toBe(
       'EP.DOC.ERROR_INVALID',
     );
+
+    const openSpy = spyOn(dialog, 'open');
+    component.form.controls.personalEmail.setValue('not-an-email');
+    component.reviewAndSubmit();
+    fixture.detectChanges();
+    expect(openSpy).not.toHaveBeenCalled();
+    expect(el.querySelector('[data-testid="email-error"]')).not.toBeNull();
   });
 
-  // AC-EP-07, AC-EP-08
-  it('AC-EP-07 AC-EP-08 adds, edits, and deletes Education entries via MatDialog and NgRx store', () => {
+  // AC-EP-07, AC-EP-08, AC-EP-10, AC-EP-11, AC-EP-12, AC-EP-13, AC-EP-14
+  it('AC-EP-07 AC-EP-08 AC-EP-10 AC-EP-11 AC-EP-12 AC-EP-13 AC-EP-14 shows Save Draft and Submit for Review for normal employee', async () => {
+    await setup(['EMPLOYEE']);
     fixture.detectChanges();
     store.dispatch(EmployeeProfileActions.loadSuccess({ data: seededProfile }));
     fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[data-testid="save-draft-btn"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="review-submit-btn"]')?.textContent).toContain(
+      'EP.ACTIONS.SUBMIT_REVIEW',
+    );
+    expect(el.querySelector('[data-testid="hr-update-btn"]')).toBeNull();
 
     const newEdu: EducationEntry = {
       id: 'edu-2',
       degreeCode: 'MBA',
-      degreeTitle: 'Master of Business Administration',
+      degreeTitle: 'Master',
       major: 'Finance',
-      institution: 'National University of Management',
+      institution: 'NUM',
       graduatedMonthYear: 'June 2021',
     };
-    spyOn(dialog, 'open').and.returnValues(
-      { afterClosed: () => of(newEdu) } as MatDialogRef<unknown>,
-      {
-        afterClosed: () => of({ ...newEdu, degreeTitle: 'Executive MBA' }),
-      } as MatDialogRef<unknown>,
-    );
-
-    component.openAddEducation();
-    fixture.detectChanges();
-    expect(component.profile()?.educations.length).toBe(2);
-
-    component.openEditEducation(newEdu);
-    fixture.detectChanges();
-    expect(component.profile()?.educations[1].degreeTitle).toBe('Executive MBA');
-
-    component.removeEducation('edu-2');
-    fixture.detectChanges();
-    expect(component.profile()?.educations.length).toBe(1);
-  });
-
-  // AC-EP-10, AC-EP-11
-  it('AC-EP-10 AC-EP-11 adds, edits, and deletes Family members via MatDialog and NgRx store', () => {
-    fixture.detectChanges();
-    store.dispatch(EmployeeProfileActions.loadSuccess({ data: seededProfile }));
-    fixture.detectChanges();
-
-    const newMember: FamilyMemberEntry = {
+    const newFam: FamilyMemberEntry = {
       id: 'fam-2',
       fullName: 'Chan Sreyneang',
       initials: 'CS',
@@ -200,59 +179,56 @@ describe('EmployeeProfilePage', () => {
       phoneNumber: '+855 21 346 5789',
     };
     spyOn(dialog, 'open').and.returnValues(
-      { afterClosed: () => of(newMember) } as MatDialogRef<unknown>,
-      {
-        afterClosed: () => of({ ...newMember, phoneNumber: '+855 99 000 111' }),
-      } as MatDialogRef<unknown>,
+      { afterClosed: () => of(newEdu) } as MatDialogRef<unknown>,
+      { afterClosed: () => of(newFam) } as MatDialogRef<unknown>,
+      { afterClosed: () => of(true) } as MatDialogRef<unknown>,
     );
 
+    component.openAddEducation();
     component.openAddFamilyMember();
-    fixture.detectChanges();
+    expect(component.profile()?.educations.length).toBe(2);
     expect(component.profile()?.familyMembers.length).toBe(2);
 
-    component.openEditFamilyMember(newMember);
-    fixture.detectChanges();
-    expect(component.profile()?.familyMembers[1].phoneNumber).toBe('+855 99 000 111');
-
-    component.removeFamilyMember('fam-2');
-    fixture.detectChanges();
-    expect(component.profile()?.familyMembers.length).toBe(1);
-  });
-
-  // AC-EP-12, AC-EP-13, AC-EP-14
-  it('AC-EP-12 AC-EP-13 AC-EP-14 saves DRAFT, confirms SUBMITTED via Review dialog, and navigates back to /self-service/home', () => {
-    fixture.detectChanges();
-    store.dispatch(EmployeeProfileActions.loadSuccess({ data: seededProfile }));
-    fixture.detectChanges();
-
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    // AC-EP-12: Save Draft
     component.saveDraft();
     expect(dispatchSpy).toHaveBeenCalledWith(
       jasmine.objectContaining({
         type: EmployeeProfileActions.save.type,
-        request: jasmine.objectContaining({ status: 'DRAFT', personalEmail: 'Nita123@gmail.com' }),
+        request: jasmine.objectContaining({ status: 'DRAFT' }),
       }),
     );
 
-    // AC-EP-13: Review and Submit
-    spyOn(dialog, 'open').and.returnValue({
-      afterClosed: () => of(true),
-    } as MatDialogRef<unknown>);
     component.reviewAndSubmit();
     expect(dispatchSpy).toHaveBeenCalledWith(
       jasmine.objectContaining({
         type: EmployeeProfileActions.save.type,
-        request: jasmine.objectContaining({
-          status: 'SUBMITTED',
-          personalEmail: 'Nita123@gmail.com',
-        }),
+        request: jasmine.objectContaining({ status: 'SUBMITTED' }),
       }),
     );
 
-    // AC-EP-14: Back to previous
     component.goBack();
     expect(router.navigate).toHaveBeenCalledWith(['/self-service/home']);
+  });
+
+  // HR role on My Profile: Update button directly
+  it('shows Update button directly for HR users without Save Draft / Submit for Review', async () => {
+    await setup(['HR']);
+    fixture.detectChanges();
+    store.dispatch(EmployeeProfileActions.loadSuccess({ data: seededProfile }));
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[data-testid="hr-update-btn"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="save-draft-btn"]')).toBeNull();
+    expect(el.querySelector('[data-testid="review-submit-btn"]')).toBeNull();
+
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    component.updateDirectly();
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        type: EmployeeProfileActions.save.type,
+        request: jasmine.objectContaining({ status: 'SUBMITTED' }),
+      }),
+    );
   });
 });

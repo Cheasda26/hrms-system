@@ -227,7 +227,6 @@ describe('EmployeeListPage', () => {
 
     spyOn(dialog, 'open').and.returnValues(
       { afterClosed: () => of(jobPayload) } as MatDialogRef<unknown>,
-      { afterClosed: () => of(jobPayload) } as MatDialogRef<unknown>,
       { afterClosed: () => of(true) } as MatDialogRef<unknown>,
     );
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
@@ -238,48 +237,16 @@ describe('EmployeeListPage', () => {
       EmployeeDirectoryActions.createEmployee({ request: jobPayload }),
     );
 
-    // AC-EL-25: 3-dot Edit Job Info
+    // AC-EL-25 / AC-EL-30: 3-dot Edit opens the employee info edit view reusing My Profile design
     component.openEditEmployee(samplePage.items[0]);
-    expect(api.getEmployeeDetail).toHaveBeenCalledWith('emp-0001');
-    expect(dialog.open).toHaveBeenCalledWith(
-      jasmine.any(Function),
-      jasmine.objectContaining({
-        data: {
-          mode: 'edit',
-          initial: {
-            employeeCode: 'ARDB-0001',
-            fullName: 'Sok Dara',
-            position: 'Loan Officer',
-            department: 'Credit',
-            branch: 'Phnom Penh Head Office',
-            workEmail: 'sok.dara@ardb.com.kh',
-            joinDate: '2021-03-15',
-          },
-        },
-      }),
-    );
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      EmployeeDirectoryActions.updateEmployee({
-        employeeId: 'emp-0001',
-        request: jobPayload,
-      }),
-    );
+    expect(router.navigate).toHaveBeenCalledWith(['/self-service/employees', 'emp-0001'], {
+      queryParams: { mode: 'edit' },
+    });
 
     // AC-EL-26: 3-dot Delete Employee
     component.confirmDeleteEmployee(samplePage.items[0]);
     expect(dispatchSpy).toHaveBeenCalledWith(
       EmployeeDirectoryActions.deleteEmployee({ employeeId: 'emp-0001' }),
     );
-  });
-
-  it('AC-EL-25 reports detail-load failure without opening an edit form with invented field values', () => {
-    api.getEmployeeDetail.and.returnValue(throwError(() => new Error('network down')));
-    const dialog = (component as unknown as { dialog: MatDialog }).dialog;
-    spyOn(dialog, 'open');
-
-    component.openEditEmployee(samplePage.items[0]);
-
-    expect(dialog.open).not.toHaveBeenCalled();
-    expect(snackBar.open).toHaveBeenCalledWith('EL.DETAIL.ERROR', undefined, { duration: 3500 });
   });
 });

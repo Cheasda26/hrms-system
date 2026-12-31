@@ -129,43 +129,8 @@ export class EmployeeListPage implements OnInit {
   }
 
   openEditEmployee(row: EmployeeSummary): void {
-    const openDialogWith = (initial: SaveEmployeeJobRequest) => {
-      this.dialog
-        .open<EmployeeJobDialogComponent, EmployeeJobDialogData, SaveEmployeeJobRequest>(
-          EmployeeJobDialogComponent,
-          { data: { mode: 'edit', initial } },
-        )
-        .afterClosed()
-        .subscribe((request) => {
-          if (request) {
-            this.store.dispatch(
-              EmployeeDirectoryActions.updateEmployee({
-                employeeId: row.employeeId,
-                request,
-              }),
-            );
-          }
-        });
-    };
-
-    this.api.getEmployeeDetail(row.employeeId).subscribe({
-      next: (detail) =>
-        openDialogWith({
-          employeeCode: detail.employeeCode,
-          fullName: detail.fullName,
-          position: detail.position,
-          department: detail.department,
-          branch: detail.branch,
-          workEmail: detail.workEmail,
-          joinDate: detail.joinDate,
-        }),
-      error: () => {
-        this.snackBar.open(
-          this.translate.instant('EL.DETAIL.ERROR'),
-          undefined,
-          { duration: 3500 },
-        );
-      },
+    void this.router.navigate(['/self-service/employees', row.employeeId], {
+      queryParams: { mode: 'edit' },
     });
   }
 

@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, effect, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -16,6 +16,7 @@ import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { selectIsHrUser } from '../../core/auth/ess-auth.selectors';
 import { EducationDialogComponent } from './dialogs/education-dialog.component';
 import { FamilyMemberDialogComponent } from './dialogs/family-member-dialog.component';
 import { ReviewSubmitDialogComponent } from './dialogs/review-submit-dialog.component';
@@ -57,6 +58,7 @@ export class EmployeeProfilePage implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
 
+  readonly isHr = this.store.selectSignal(selectIsHrUser);
   readonly profile = this.store.selectSignal(employeeProfileFeature.selectData);
   readonly loading = this.store.selectSignal(employeeProfileFeature.selectLoading);
   readonly saving = this.store.selectSignal(employeeProfileFeature.selectSaving);
@@ -67,6 +69,7 @@ export class EmployeeProfilePage implements OnInit {
 
   readonly maritalStatuses: MaritalStatus[] = ['SINGLE', 'MARRIED', 'DIVORCED', 'WIDOWED'];
   readonly editingGeneral = signal(false);
+  readonly fileInputRef = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   readonly form = this.fb.nonNullable.group({
     maritalStatus: ['SINGLE' as MaritalStatus, [Validators.required]],
@@ -103,6 +106,14 @@ export class EmployeeProfilePage implements OnInit {
     this.store.dispatch(EmployeeProfileActions.load());
   }
 
+  toggleEditGeneral(): void {
+    this.editingGeneral.update((v) => !v);
+  }
+
+  triggerFileUpload(): void {
+    this.fileInputRef()?.nativeElement.click();
+  }
+
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -126,27 +137,22 @@ export class EmployeeProfilePage implements OnInit {
 
   openAddEducation(): void {
     this.dialog
-      .open<EducationDialogComponent, EducationEntry | null, EducationEntry>(
-        EducationDialogComponent,
-        { data: null },
-      )
+      .open(EducationDialogComponent, { width: '480px', data: { mode: 'add' } })
       .afterClosed()
-      .subscribe((entry) => {
-        if (entry) {
-          this.store.dispatch(EmployeeProfileActions.addEducation({ entry }));
+      .subscribe((result?: EducationEntry) => {
+        if (result) {
+          this.store.dispatch(EmployeeProfileActions.addEducation({ entry: result }));
         }
       });
   }
 
   openEditEducation(entry: EducationEntry): void {
     this.dialog
-      .open<EducationDialogComponent, EducationEntry, EducationEntry>(EducationDialogComponent, {
-        data: entry,
-      })
+      .open(EducationDialogComponent, { width: '480px', data: { mode: 'edit', entry } })
       .afterClosed()
-      .subscribe((updated) => {
-        if (updated) {
-          this.store.dispatch(EmployeeProfileActions.updateEducation({ entry: updated }));
+      .subscribe((result?: EducationEntry) => {
+        if (result) {
+          this.store.dispatch(EmployeeProfileActions.updateEducation({ entry: result }));
         }
       });
   }
@@ -159,28 +165,22 @@ export class EmployeeProfilePage implements OnInit {
 
   openAddFamilyMember(): void {
     this.dialog
-      .open<FamilyMemberDialogComponent, FamilyMemberEntry | null, FamilyMemberEntry>(
-        FamilyMemberDialogComponent,
-        { data: null },
-      )
+      .open(FamilyMemberDialogComponent, { width: '480px', data: { mode: 'add' } })
       .afterClosed()
-      .subscribe((entry) => {
-        if (entry) {
-          this.store.dispatch(EmployeeProfileActions.addFamilyMember({ entry }));
+      .subscribe((result?: FamilyMemberEntry) => {
+        if (result) {
+          this.store.dispatch(EmployeeProfileActions.addFamilyMember({ entry: result }));
         }
       });
   }
 
   openEditFamilyMember(entry: FamilyMemberEntry): void {
     this.dialog
-      .open<FamilyMemberDialogComponent, FamilyMemberEntry, FamilyMemberEntry>(
-        FamilyMemberDialogComponent,
-        { data: entry },
-      )
+      .open(FamilyMemberDialogComponent, { width: '480px', data: { mode: 'edit', entry } })
       .afterClosed()
-      .subscribe((updated) => {
-        if (updated) {
-          this.store.dispatch(EmployeeProfileActions.updateFamilyMember({ entry: updated }));
+      .subscribe((result?: FamilyMemberEntry) => {
+        if (result) {
+          this.store.dispatch(EmployeeProfileActions.updateFamilyMember({ entry: result }));
         }
       });
   }
@@ -191,14 +191,6 @@ export class EmployeeProfilePage implements OnInit {
     }
   }
 
-  initialsFor(member: FamilyMemberEntry): string {
-    return member.initials || FamilyMemberDialogComponent.computeInitials(member.fullName);
-  }
-
-  toggleEditGeneral(): void {
-    this.editingGeneral.update((v) => !v);
-  }
-
   saveDraft(): void {
     if (this.form.invalid) {
       this.editingGeneral.set(true);
@@ -206,7 +198,7 @@ export class EmployeeProfilePage implements OnInit {
       return;
     }
     this.editingGeneral.set(false);
-    this.store.dispatch(EmployeeProfileActions.save({ request: this.buildRequest('DRAFT') }));
+    this.store.dispatch(EmployeeProfileActions.save({ request: this.buildSaveRequest('DRAFT') }));
   }
 
   reviewAndSubmit(): void {
@@ -215,14 +207,11 @@ export class EmployeeProfilePage implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    const request = this.buildRequest('SUBMITTED');
+    const request = this.buildSaveRequest('SUBMITTED');
     this.dialog
-      .open<ReviewSubmitDialogComponent, SaveEmployeeProfileRequest, boolean>(
-        ReviewSubmitDialogComponent,
-        { data: request },
-      )
+      .open(ReviewSubmitDialogComponent, { width: '460px', data: request })
       .afterClosed()
-      .subscribe((confirmed) => {
+      .subscribe((confirmed?: boolean) => {
         if (confirmed) {
           this.editingGeneral.set(false);
           this.store.dispatch(EmployeeProfileActions.save({ request }));
@@ -230,22 +219,46 @@ export class EmployeeProfilePage implements OnInit {
       });
   }
 
+  updateDirectly(): void {
+    if (this.form.invalid) {
+      this.editingGeneral.set(true);
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.editingGeneral.set(false);
+    this.store.dispatch(
+      EmployeeProfileActions.save({ request: this.buildSaveRequest('SUBMITTED') }),
+    );
+  }
+
+  initialsFor(member: FamilyMemberEntry): string {
+    if (member.initials) {
+      return member.initials;
+    }
+    return member.fullName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 3)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('');
+  }
+
   goBack(): void {
     void this.router.navigate(['/self-service/home']);
   }
 
-  private buildRequest(status: ProfileStatus): SaveEmployeeProfileRequest {
-    const raw = this.form.getRawValue();
+  private buildSaveRequest(status: ProfileStatus): SaveEmployeeProfileRequest {
+    const v = this.form.getRawValue();
     const current = this.profile();
     return {
-      maritalStatus: raw.maritalStatus,
+      maritalStatus: v.maritalStatus,
       phoneCountryCode: current?.phoneCountryCode || '+855',
-      phoneNumber: raw.phoneNumber.trim(),
-      personalEmail: raw.personalEmail.trim(),
+      phoneNumber: v.phoneNumber.trim(),
+      personalEmail: v.personalEmail.trim(),
       emergencyCountryCode: current?.emergencyCountryCode || '+855',
-      emergencyPhone: raw.emergencyPhone.trim(),
-      currentAddress: raw.currentAddress.trim(),
-      permanentAddress: raw.permanentAddress.trim(),
+      emergencyPhone: v.emergencyPhone.trim(),
+      currentAddress: v.currentAddress.trim(),
+      permanentAddress: v.permanentAddress.trim(),
       supportingDocument: current?.supportingDocument ?? null,
       status,
       educations: current?.educations ?? [],

@@ -9,6 +9,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import kh.com.ardb.hrms.ess.common.InvalidDocumentException;
 import kh.com.ardb.hrms.ess.common.ResourceNotFoundException;
+import kh.com.ardb.hrms.ess.employee.Employee;
+import kh.com.ardb.hrms.ess.employee.EmployeeRepository;
 import kh.com.ardb.hrms.ess.profile.dto.EmployeeProfileDtos.EducationEntryDto;
 import kh.com.ardb.hrms.ess.profile.dto.EmployeeProfileDtos.EmployeeProfileResponse;
 import kh.com.ardb.hrms.ess.profile.dto.EmployeeProfileDtos.FamilyMemberEntryDto;
@@ -27,9 +29,13 @@ public class EmployeeProfileService {
     private static final String INVALID_DOC_MESSAGE = "File must be PDF, JPG, or PNG and at most 5 MB";
 
     private final EmployeeProfileRepository repository;
+    private final EmployeeRepository employeeRepository;
 
-    public EmployeeProfileService(EmployeeProfileRepository repository) {
+    public EmployeeProfileService(
+            EmployeeProfileRepository repository,
+            EmployeeRepository employeeRepository) {
         this.repository = repository;
+        this.employeeRepository = employeeRepository;
     }
 
     @Transactional(readOnly = true)
@@ -39,7 +45,7 @@ public class EmployeeProfileService {
 
     @Transactional(readOnly = true)
     public Optional<EmployeeProfileResponse> findProfile(String employeeId) {
-        return repository.findById(employeeId).map(EmployeeProfileService::toResponse);
+        return repository.findById(employeeId).map(this::toResponse);
     }
 
     @Transactional
@@ -122,16 +128,33 @@ public class EmployeeProfileService {
 
     @Transactional
     public SupportingDocumentDto attachSupportingDocument(String employeeId, MultipartFile file) {
+        SupportingDocumentDto doc = validateUpload(file);
+        EmployeeProfile profile = findOrThrow(employeeId);
+        profile.setDocFileName(doc.fileName());
+        profile.setDocContentType(doc.contentType());
+        profile.setDocSizeBytes(doc.sizeBytes());
+        repository.save(profile);
+        return doc;
+    }
+
+    @Transactional
+    public SupportingDocumentDto attachOrValidateSupportingDocument(String employeeId, MultipartFile file) {
+        SupportingDocumentDto doc = validateUpload(file);
+        repository.findById(employeeId).ifPresent(profile -> {
+            profile.setDocFileName(doc.fileName());
+            profile.setDocContentType(doc.contentType());
+            profile.setDocSizeBytes(doc.sizeBytes());
+            repository.save(profile);
+        });
+        return doc;
+    }
+
+    private SupportingDocumentDto validateUpload(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new InvalidDocumentException(INVALID_DOC_MESSAGE);
         }
         String fileName = file.getOriginalFilename() == null ? "document" : file.getOriginalFilename();
         validateMetadata(fileName, file.getContentType(), file.getSize());
-        EmployeeProfile profile = findOrThrow(employeeId);
-        profile.setDocFileName(fileName);
-        profile.setDocContentType(file.getContentType());
-        profile.setDocSizeBytes(file.getSize());
-        repository.save(profile);
         return new SupportingDocumentDto(fileName, file.getContentType(), file.getSize());
     }
 
@@ -164,7 +187,8 @@ public class EmployeeProfileService {
                 .collect(Collectors.joining());
     }
 
-    private static EmployeeProfileResponse toResponse(EmployeeProfile p) {
+    private EmployeeProfileResponse toResponse(EmployeeProfile p) {
+        Employee emp = employeeRepository.findById(p.getEmployeeId()).orElse(null);
         SupportingDocumentDto doc = p.getDocFileName() == null
                 ? null
                 : new SupportingDocumentDto(
@@ -191,6 +215,13 @@ public class EmployeeProfileService {
                 .toList();
         return new EmployeeProfileResponse(
                 p.getEmployeeId(),
+                emp != null ? emp.getEmployeeCode() : null,
+                emp != null ? emp.getFullName() : null,
+                emp != null ? emp.getPosition() : null,
+                emp != null ? emp.getDepartment() : null,
+                emp != null ? emp.getBranch() : null,
+                emp != null ? emp.getWorkEmail() : null,
+                emp != null ? emp.getJoinDate() : null,
                 p.getMaritalStatus(),
                 p.getPhoneCountryCode(),
                 p.getPhoneNumber(),

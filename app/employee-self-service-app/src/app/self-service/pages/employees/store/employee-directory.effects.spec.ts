@@ -53,6 +53,7 @@ describe('EmployeeDirectoryEffects & employeeDirectoryFeature', () => {
       'listEmployees',
       'getFilters',
       'getEmployeeDetail',
+      'uploadEmployeeDocument',
       'deleteEmployee',
     ]);
     api.listEmployees.and.callFake((query) =>
@@ -230,5 +231,32 @@ describe('EmployeeDirectoryEffects & employeeDirectoryFeature', () => {
     expect(api.getFilters).toHaveBeenCalledTimes(1);
     expect(api.listEmployees).toHaveBeenCalledTimes(1);
     expect(router.navigate).toHaveBeenCalledWith(['/self-service/employees']);
+  });
+
+  // AC-EL-31
+  it('AC-EL-31 uploads valid PDF via API and rejects unsupported file types client-side', () => {
+    const validFile = new File(['pdf-bytes'], 'id.pdf', { type: 'application/pdf' });
+    api.uploadEmployeeDocument.and.returnValue(
+      of({ fileName: 'id.pdf', contentType: 'application/pdf', sizeBytes: 9 }),
+    );
+    store.dispatch(EmployeeDirectoryActions.loadDetailSuccess({ detail: sampleDetail }));
+
+    store.dispatch(
+      EmployeeDirectoryActions.uploadDocument({ employeeId: 'emp-0001', file: validFile }),
+    );
+    expect(api.uploadEmployeeDocument).toHaveBeenCalledWith('emp-0001', validFile);
+    expect(store.selectSignal(employeeDirectoryFeature.selectUploadedDocument)()?.fileName).toBe(
+      'id.pdf',
+    );
+
+    const badFile = new File(['bad'], 'malware.exe', { type: 'application/octet-stream' });
+    api.uploadEmployeeDocument.calls.reset();
+    store.dispatch(
+      EmployeeDirectoryActions.uploadDocument({ employeeId: 'emp-0001', file: badFile }),
+    );
+    expect(api.uploadEmployeeDocument).not.toHaveBeenCalled();
+    expect(store.selectSignal(employeeDirectoryFeature.selectDocErrorKey)()).toBe(
+      'EP.DOC.ERROR_INVALID',
+    );
   });
 });

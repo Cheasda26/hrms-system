@@ -36,3 +36,19 @@
 - [x] Module Federation shared libraries remain singleton; no federation configuration was changed
 
 **Overall:** PASS — all approved tasks and acceptance criteria are verified; ready for PR review.
+
+---
+
+## Verification Update — 2026-12-30 (Read-Only My Profile & HR Employee Edit Screen)
+| App | Build | Tests |
+|-----|-------|-------|
+| `hrms-ess-backend` | PASS (`mvnw -o test`) | PASS — 20/20 (`EmployeeProfileControllerTest`, `EmployeeDirectoryControllerTest`, `SystemStatusControllerTest`) |
+| `employee-self-service-app` | PASS (`npm run build`) | PASS — 47/47 (`npm test`, ChromeHeadlessCI) |
+
+| Task | Covers | Result |
+|------|--------|--------|
+| T-EL-07 | `AC-EP-16`, `AC-EL-31` | PASS |
+| T-EL-08 | `AC-EP-15` | PASS |
+| T-EL-09 | `AC-EL-31` | PASS |
+| T-EL-10 | `AC-EL-30`, `AC-EL-31`, `AC-EL-32` | PASS |
+| T-EL-11 | `AC-EP-15`, `AC-EL-30..32` | PASS |

@@ -3,7 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
-import { SaveEmployeeProfileRequest } from '../profile/store/employee-profile.models';
+import {
+  SaveEmployeeProfileRequest,
+  SupportingDocument,
+} from '../profile/store/employee-profile.models';
 import {
   EmployeeDetail,
   EmployeeFiltersResponse,
@@ -65,6 +68,15 @@ export class EmployeeDirectoryApiService {
     return this.http.put<EmployeeDetail>(
       `${this.employeesUrl}/${encodeURIComponent(employeeId)}/profile`,
       request,
+    );
+  }
+
+  uploadEmployeeDocument(employeeId: string, file: File): Observable<SupportingDocument> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<SupportingDocument>(
+      `${this.employeesUrl}/${encodeURIComponent(employeeId)}/profile/document`,
+      form,
     );
   }
 

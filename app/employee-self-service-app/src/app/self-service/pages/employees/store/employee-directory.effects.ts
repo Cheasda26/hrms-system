@@ -24,6 +24,9 @@ import { EmployeeDirectoryActions } from './employee-directory.actions';
 import { employeeDirectoryFeature } from './employee-directory.reducer';
 
 export const SEARCH_DEBOUNCE_MS = 300;
+const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+const ALLOWED_DOCUMENT_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png']);
+const ALLOWED_DOCUMENT_EXTENSIONS = new Set(['pdf', 'jpg', 'jpeg', 'png']);
 
 @Injectable()
 export class EmployeeDirectoryEffects {
@@ -158,6 +161,29 @@ export class EmployeeDirectoryEffects {
           ),
         ),
       ),
+    ),
+  );
+
+  readonly uploadDocument$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EmployeeDirectoryActions.uploadDocument),
+      switchMap(({ employeeId, file }) => {
+        const ext = file.name.includes('.')
+          ? file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase()
+          : '';
+        const typeOk =
+          ALLOWED_DOCUMENT_TYPES.has(file.type.toLowerCase()) &&
+          ALLOWED_DOCUMENT_EXTENSIONS.has(ext);
+        if (!typeOk || file.size <= 0 || file.size > MAX_DOCUMENT_BYTES) {
+          return of(EmployeeDirectoryActions.rejectDocument({ errorKey: 'EP.DOC.ERROR_INVALID' }));
+        }
+        return this.api.uploadEmployeeDocument(employeeId, file).pipe(
+          map((document) => EmployeeDirectoryActions.uploadDocumentSuccess({ document })),
+          catchError(() =>
+            of(EmployeeDirectoryActions.uploadDocumentFailure({ errorKey: 'EP.DOC.ERROR_INVALID' })),
+          ),
+        );
+      }),
     ),
   );
 

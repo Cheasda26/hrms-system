@@ -8,13 +8,15 @@
 - **Author:** spec-agent · **Approver:** <you>
 
 ## 1. Summary
-Allows authenticated ARDB employees (and HR users) to view and update personal profile details in `employee-self-service-app` (`/self-service/profile`), replacing static mock data with `hrms-ess-backend` endpoints (`/v1/employees/me/profile`). Styled with the `HRMSRD` Figma design tokens (`docs/ui-design-system.md`) and matching `./ui/employee-profile.png`, the screen organizes employee details into three collapsible cards — **General Information** (with supporting document upload), **Education**, and **Family** — with **Save Draft** and **Review and Submit** workflow actions.
+Allows authenticated ARDB employees (and HR users) to **view** their own personal profile details in `employee-self-service-app` (`/self-service/profile`, tab `My Profile`), loaded from `hrms-ess-backend` (`GET /v1/employees/me/profile`). Styled with the `HRMSRD` Figma design tokens (`docs/ui-design-system.md`) and matching `./ui/employee-profile.png`, the screen organizes employee details into three collapsible read-only cards — **General Information** (including attached supporting document metadata), **Education**, and **Family**.
+
+> **Change 2026-12-30 (requested by stakeholder):** `/self-service/profile` (`My Profile`) is now strictly **read-only** for all users (both `EMPLOYEE` and `HR`). Editing employee info (General Information, Supporting Document upload, Education, Family, Save Draft / Review and Submit) moves to the HR-only employee edit screen under `/self-service/employees/:employeeId` (see `../employee-list/requirements.md`, `AC-EL-30..32`). Backend profile mutation endpoints (`PUT /v1/employees/me/profile`, `POST /v1/employees/me/profile/document`) require the `HR` role (`403 Forbidden` for non-HR).
 
 ## 2. Actors & permissions
 | Actor | Description | Permission key |
 |-------|-------------|----------------|
-| Employee | Views and updates their own General Information, Education degrees, Family members, and supporting document, saving as draft or submitting for review. | `ESS_VIEW` (role `EMPLOYEE` or `HR`) |
-| HR | Accesses `/self-service/profile` for their own profile (HR review of other staff profiles can be added in a future admin ticket). | `ESS_VIEW`, `ESS_APPROVE` (role `HR`) |
+| Employee | Views their own General Information, Education degrees, Family members, and supporting document metadata on `/self-service/profile` (read-only). Cannot edit or upload documents. | `ESS_VIEW` (role `EMPLOYEE`) |
+| HR | Views their own profile on `/self-service/profile` (read-only); edits any employee's info (including their own) via `/self-service/employees/:employeeId`. | `ESS_VIEW`, `ESS_APPROVE` (role `HR`) |
 
 ## 3. User stories & acceptance criteria
 
@@ -55,6 +57,14 @@ Allows authenticated ARDB employees (and HR users) to view and update personal p
 | AC-EP-12 | WHEN the user clicks `Save Draft` (`button[mat-stroked-button]`), THE SYSTEM SHALL send `PUT /v1/employees/me/profile` with `status: "DRAFT"` (including General Information, Education list, Family list, and supporting document metadata) and display a translated draft-saved notification via `MatSnackBar`. |
 | AC-EP-13 | WHEN the user clicks `Review and Submit` (`button[mat-flat-button]`) with a valid form and confirms in the `MatDialog` review modal, THE SYSTEM SHALL send `PUT /v1/employees/me/profile` with `status: "SUBMITTED"` and display a translated submission-success notification via `MatSnackBar`. |
 | AC-EP-14 | WHEN the user clicks `Back to previous` (`button[mat-stroked-button]`), THE SYSTEM SHALL navigate back to `/self-service/home`. |
+
+### US-EP-05 — Read-only My Profile & HR-only edit enforcement (2026-12-30)
+**As the** bank, **I want** `/self-service/profile` (`My Profile`) to be view-only for employees and all profile edits restricted to HR, **so that** employee master data can only be modified by authorized HR staff.
+
+| ID | Acceptance criterion (EARS) |
+|----|-----------------------------|
+| AC-EP-15 | WHEN any authenticated user (`EMPLOYEE` or `HR`) opens `/self-service/profile`, THE SYSTEM SHALL display General Information, attached supporting document metadata (name/size if present), Education, and Family in strictly read-only mode with no `Edit General Info` button, no document upload/remove controls, no Add/Edit/Delete Education or Family controls, and no `Save Draft` or `Review and Submit` buttons. |
+| AC-EP-16 | IF a request to `PUT /v1/employees/me/profile` or `POST /v1/employees/me/profile/document` has a missing/invalid/expired token, THEN THE SYSTEM SHALL return `401 Unauthorized`; IF a valid token lacks the `HR` role, THEN THE SYSTEM SHALL return `403 Forbidden`. |
 
 ## 4. Data
 | Entity / field | Type | Required | Rules / validation |

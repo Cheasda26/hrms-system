@@ -60,7 +60,12 @@ employee using the existing detail endpoint.
 | `AC-EL-26` | Row-menu Delete opens `ConfirmDeleteDialogComponent`; confirmed delete calls `DELETE /v1/employees/{employeeId}` and refreshes the list. |
 | `AC-EL-27` | Employee Details retains profile edit/add controls; upsert effect calls `PUT /v1/employees/{employeeId}/profile`. |
 | `AC-EL-28` | `EmployeeManagementPage` renders only the table at the base route (no tabs); `ESS.NAV.PROFILE` reads `My Profile` / `ប្រវត្តិរូបរបស់ខ្ញុំ`. |
-| `AC-EL-29` | Both `webpack.config.js` files share every `@angular/cdk` and `@angular/material` `fesm2022/*.mjs` chunk as `singleton: true`; verified by a federated headless-browser render of `/self-service/employees`. |
+| `AC-EL-29` | All three `webpack.config.js` files skip `@angular/cdk` and `@angular/material` from `shareAll`, avoiding both `NG0201` duplicate private tokens and Webpack chunk-graph OOM. |
+| `AC-EL-30` | `EmployeeDetailPage` renders Job Information header + the two-column collapsible card edit layout (General Information with `Edit General Info` toggle + Supporting Document dropzone, Education with `+ Add New Degree` + Edit/Delete menu, Family with `+ Add Family Member` + Edit/Delete menu, `Save Draft` + `Review and Submit`). |
+| `AC-EL-31` | `EmployeeDirectoryApiService.uploadEmployeeDocument` + `EmployeeDirectoryActions.uploadDocument` + `POST /v1/employees/{employeeId}/profile/document` (HR-only). |
+| `AC-EL-32` | `EmployeeDetailPage` `Save Draft` / `Review and Submit` (via `ReviewSubmitDialogComponent`) dispatch `upsertProfile` -> `PUT /v1/employees/{employeeId}/profile` with `DRAFT`/`SUBMITTED` and `MatSnackBar` feedback. |
+| `AC-EP-15` | `EmployeeProfilePage` (`/self-service/profile`) renders strictly read-only General Information, Supporting Document metadata, Education, and Family cards with no edit/upload/save/submit controls. |
+| `AC-EP-16` | `EmployeeProfileController` enforces `jwtResolver.requireHrRole` on `PUT /v1/employees/me/profile` and `POST /v1/employees/me/profile/document` (`401`/`403`). |
 
 ## 2. Routes and components (Angular 20 standalone)
 | Route (under `/self-service`) | Component | Guard / permission | Lazy? |
@@ -103,7 +108,8 @@ selected-tab presentation state; route parameters select details for direct link
 | `EmployeeDirectoryApiService` | `getEmployeeDetail(employeeId)` | GET | `/v1/employees/{employeeId}` | `AC-EL-12..17` |
 | `EmployeeDirectoryApiService` | `createEmployee(request)` | POST | `/v1/employees` | `AC-EL-24` |
 | `EmployeeDirectoryApiService` | `updateEmployee(employeeId, request)` | PUT | `/v1/employees/{employeeId}` | `AC-EL-25` |
-| `EmployeeDirectoryApiService` | `upsertEmployeeProfile(employeeId, request)` | PUT | `/v1/employees/{employeeId}/profile` | `AC-EL-27` |
+| `EmployeeDirectoryApiService` | `upsertEmployeeProfile(employeeId, request)` | PUT | `/v1/employees/{employeeId}/profile` | `AC-EL-27`, `AC-EL-32` |
+| `EmployeeDirectoryApiService` | `uploadEmployeeDocument(employeeId, file)` | POST | `/v1/employees/{employeeId}/profile/document` | `AC-EL-31` |
 | `EmployeeDirectoryApiService` | `deleteEmployee(employeeId)` | DELETE | `/v1/employees/{employeeId}` | `AC-EL-26` |
 
 Mock-to-API behavior is unchanged: employee management uses `EmployeeDirectoryApiService`;
@@ -151,6 +157,9 @@ Use the keys in both `app/employee-self-service-app/public/assets/i18n/en.json` 
 | `POST /v1/employees` | `EmployeeDirectoryController` | `EmployeeDirectoryService.createEmployee` + HR check | `Employee` / `employees` |
 | `PUT /v1/employees/{employeeId}` | `EmployeeDirectoryController` | `EmployeeDirectoryService.updateEmployee` + HR check | `Employee` / `employees` |
 | `PUT /v1/employees/{employeeId}/profile` | `EmployeeDirectoryController` | `EmployeeDirectoryService.upsertEmployeeProfile` + HR check | Profile tables |
+| `POST /v1/employees/{employeeId}/profile/document` | `EmployeeDirectoryController` | `EmployeeDirectoryService.uploadEmployeeDocument` + `EmployeeProfileService.attachOrValidateSupportingDocument` + HR check | Profile tables |
+| `PUT /v1/employees/me/profile` | `EmployeeProfileController` | `JwtEmployeeResolver.requireHrRole` + `EmployeeProfileService.saveProfile` | Profile tables (`AC-EP-16`) |
+| `POST /v1/employees/me/profile/document` | `EmployeeProfileController` | `JwtEmployeeResolver.requireHrRole` + `EmployeeProfileService.attachSupportingDocument` | Profile tables (`AC-EP-16`) |
 | `DELETE /v1/employees/{employeeId}` | `EmployeeDirectoryController` | `EmployeeDirectoryService.deleteEmployee` + HR check | Employee and associated profile tables |
 
 The endpoint paths, request/response schemas, security rules, and server behavior do not
